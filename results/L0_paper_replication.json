@@ -1,0 +1,262 @@
+{
+  "metadata": {
+    "task": "L0 Paper Replication - Hoffmann et al. (2022) Chinchilla",
+    "paper_reference": "Hoffmann et al. (2022), arXiv:2203.15556",
+    "compute_approximation": "C = 6 * N * D",
+    "generated_at_utc": "2026-12-05T15:38:48.509478+00:00"
+  },
+  "eq10_params": {
+    "E": 1.69,
+    "A": 406.4,
+    "B": 410.7,
+    "alpha": 0.34,
+    "beta": 0.28
+  },
+  "closed_form_eq4": {
+    "a": 0.45161290322580644,
+    "b": 0.5483870967741935,
+    "G": 1.34471064277253,
+    "G_inv": 0.743654410244122,
+    "a_plus_b": 1.0
+  },
+  "table3_replication": [
+    {
+      "model_label": "400M",
+      "N_opt": 400000000.0,
+      "eq10_closed_form": {
+        "C_flops": 3.4733519741880717e+19,
+        "D_opt": 14472299892.450298,
+        "tokens_per_param": 36.18074973112574,
+        "predicted_loss": 2.760254248223113
+      },
+      "paper_table3_approach1": {
+        "C_flops": 1.92e+19,
+        "D_tokens": 8000000000.0,
+        "tokens_per_param": 20.0,
+        "C_ratio_eq10_over_table3": 1.8090374865562873,
+        "D_ratio_eq10_over_table3": 1.8090374865562873
+      },
+      "paper_tableA3_approach3": {
+        "C_flops": 2.21e+19,
+        "D_tokens": 9200000000.0,
+        "tokens_per_param": 23.0,
+        "D_ratio_eq10_over_tableA3": 1.5730760752663369
+      }
+    },
+    {
+      "model_label": "1B",
+      "N_opt": 1000000000.0,
+      "eq10_closed_form": {
+        "C_flops": 2.6418105572117224e+20,
+        "D_opt": 44030175953.52871,
+        "tokens_per_param": 44.03017595352871,
+        "predicted_loss": 2.473767692264477
+      },
+      "paper_table3_approach1": {
+        "C_flops": 1.21e+20,
+        "D_tokens": 20200000000.0,
+        "tokens_per_param": 20.2,
+        "C_ratio_eq10_over_table3": 2.1833145100923326,
+        "D_ratio_eq10_over_table3": 2.179711680867758
+      },
+      "paper_tableA3_approach3": {
+        "C_flops": 1.62e+20,
+        "D_tokens": 27100000000.0,
+        "tokens_per_param": 27.1,
+        "D_ratio_eq10_over_tableA3": 1.6247297399826093
+      }
+    },
+    {
+      "model_label": "10B",
+      "N_opt": 10000000000.0,
+      "eq10_closed_form": {
+        "C_flops": 4.327004886621891e+22,
+        "D_opt": 721167481103.6486,
+        "tokens_per_param": 72.11674811036485,
+        "predicted_loss": 2.048250955535798
+      },
+      "paper_table3_approach1": {
+        "C_flops": 1.23e+22,
+        "D_tokens": 205100000000.0,
+        "tokens_per_param": 20.51,
+        "C_ratio_eq10_over_table3": 3.517890151725114,
+        "D_ratio_eq10_over_table3": 3.5161749444351464
+      },
+      "paper_tableA3_approach3": {
+        "C_flops": 2.46e+22,
+        "D_tokens": 410100000000.0,
+        "tokens_per_param": 41.01,
+        "D_ratio_eq10_over_tableA3": 1.7585161694797575
+      }
+    },
+    {
+      "model_label": "67B",
+      "N_opt": 67000000000.0,
+      "eq10_closed_form": {
+        "C_flops": 2.9197994351321953e+24,
+        "D_opt": 7263182674458.197,
+        "tokens_per_param": 108.40571155907757,
+        "predicted_loss": 1.8776384879094021
+      },
+      "paper_table3_approach1": {
+        "C_flops": 5.76e+23,
+        "D_tokens": 1500000000000.0,
+        "tokens_per_param": 22.388059701492537,
+        "C_ratio_eq10_over_table3": 5.06909624154895,
+        "D_ratio_eq10_over_table3": 4.842121782972131
+      },
+      "paper_tableA3_approach3": {
+        "C_flops": 1.71e+24,
+        "D_tokens": 4100000000000.0,
+        "tokens_per_param": 61.19402985074627,
+        "D_ratio_eq10_over_tableA3": 1.7715079693800482
+      }
+    },
+    {
+      "model_label": "175B",
+      "N_opt": 175000000000.0,
+      "eq10_closed_form": {
+        "C_flops": 2.4469707565428806e+25,
+        "D_opt": 23304483395646.48,
+        "tokens_per_param": 133.16847654655132,
+        "predicted_loss": 1.82537997229314
+      },
+      "paper_table3_approach1": {
+        "C_flops": 3.85e+24,
+        "D_tokens": 3700000000000.0,
+        "tokens_per_param": 21.142857142857142,
+        "C_ratio_eq10_over_table3": 6.355768198812677,
+        "D_ratio_eq10_over_table3": 6.2985090258504
+      },
+      "paper_tableA3_approach3": {
+        "C_flops": 1.26e+24,
+        "D_tokens": 12000000000000.0,
+        "tokens_per_param": 68.57142857142857,
+        "D_ratio_eq10_over_tableA3": 1.94204028297054,
+        "note": "Paper Table A3 prints 1.26e+24 (typo; 6*N*D = 1.26e+25)"
+      }
+    },
+    {
+      "model_label": "280B",
+      "N_opt": 280000000000.0,
+      "eq10_closed_form": {
+        "C_flops": 6.928013747186933e+25,
+        "D_opt": 41238177066588.88,
+        "tokens_per_param": 147.279203809246,
+        "predicted_loss": 1.805386135107878
+      },
+      "paper_table3_approach1": {
+        "C_flops": 9.9e+24,
+        "D_tokens": 5900000000000.0,
+        "tokens_per_param": 21.071428571428573,
+        "C_ratio_eq10_over_table3": 6.997993684027205,
+        "D_ratio_eq10_over_table3": 6.98952153670998
+      },
+      "paper_tableA3_approach3": {
+        "C_flops": 3.52e+25,
+        "D_tokens": 20100000000000.0,
+        "tokens_per_param": 71.78571428571429,
+        "D_ratio_eq10_over_tableA3": 2.051650600327805
+      }
+    },
+    {
+      "model_label": "1T",
+      "N_opt": 1000000000000.0,
+      "eq10_closed_form": {
+        "C_flops": 1.1608037815495382e+27,
+        "D_opt": 193467296924923.03,
+        "tokens_per_param": 193.46729692492303,
+        "predicted_loss": 1.7648492335275705
+      },
+      "paper_table3_approach1": {
+        "C_flops": 1.27e+26,
+        "D_tokens": 21200000000000.0,
+        "tokens_per_param": 21.2,
+        "C_ratio_eq10_over_table3": 9.140187256295576,
+        "D_ratio_eq10_over_table3": 9.125815892685049
+      },
+      "paper_tableA3_approach3": {
+        "C_flops": 5.65e+26,
+        "D_tokens": 94100000000000.0,
+        "tokens_per_param": 94.1,
+        "D_ratio_eq10_over_tableA3": 2.0559755252382894
+      }
+    }
+  ],
+  "comparisons": {
+    "gopher_vs_chinchilla": {
+      "gopher": {
+        "N": 280000000000.0,
+        "D": 300000000000.0,
+        "C_flops_6nd": 5.04e+23,
+        "tokens_per_param": 1.0714285714285714,
+        "predicted_loss": 1.9932584616598494
+      },
+      "chinchilla": {
+        "N": 70000000000.0,
+        "D": 1400000000000.0,
+        "C_flops_6nd": 5.88e+23,
+        "tokens_per_param": 20.0,
+        "predicted_loss": 1.9366454705587173
+      },
+      "direct_difference": {
+        "delta_loss_chinchilla_minus_gopher": -0.05661299110113216,
+        "loss_reduction_gopher_to_chinchilla": 0.05661299110113216,
+        "N_ratio_gopher_over_chinchilla": 4.0,
+        "D_ratio_chinchilla_over_gopher": 4.666666666666667,
+        "tokens_per_param_ratio_chinchilla_over_gopher": 18.666666666666668,
+        "C_6nd_ratio_chinchilla_over_gopher": 1.1666666666666667
+      },
+      "eq10_optimal_at_same_compute": {
+        "at_gopher_6nd_budget": {
+          "C_flops": 5.04e+23,
+          "N_opt": 30306038099.280087,
+          "D_opt": 2771724886137.2993,
+          "tokens_per_param": 91.45784338610532,
+          "predicted_loss": 1.935735239905171
+        },
+        "at_chinchilla_6nd_budget": {
+          "C_flops": 5.88e+23,
+          "N_opt": 32491009032.78351,
+          "D_opt": 3016219037738.0234,
+          "tokens_per_param": 92.83242126136037,
+          "predicted_loss": 1.9299870845556897
+        },
+        "at_paper_gopher_exact_budget_5_76e23": {
+          "C_flops": 5.76e+23,
+          "N_opt": 32189859151.368168,
+          "D_opt": 2982305686662.796,
+          "tokens_per_param": 92.64736675730495,
+          "predicted_loss": 1.930748101731648
+        }
+      }
+    },
+    "scaling_10x_compute": {
+      "compute_factor": 10.0,
+      "chinchilla_eq10": {
+        "a": 0.45161290322580644,
+        "b": 0.5483870967741935,
+        "compute_factor": 10.0,
+        "N_opt_multiplier": 2.828869434625969,
+        "D_opt_multiplier": 3.5349811050301057,
+        "tokens_per_param_multiplier": 1.249609141291987
+      },
+      "chinchilla_approx_half": {
+        "a": 0.5,
+        "b": 0.5,
+        "compute_factor": 10.0,
+        "N_opt_multiplier": 3.1622776601683795,
+        "D_opt_multiplier": 3.1622776601683795,
+        "tokens_per_param_multiplier": 1.0
+      },
+      "kaplan_2020": {
+        "a": 0.73,
+        "b": 0.27,
+        "compute_factor": 10.0,
+        "N_opt_multiplier": 5.370317963702527,
+        "D_opt_multiplier": 1.8620871366628675,
+        "tokens_per_param_multiplier": 0.3467368504525317
+      }
+    }
+  }
+}
