@@ -1,0 +1,5 @@
+model,matched_run,matched_steps,matched_tokens,fixed_horizon_eval_loss_at_matched_tokens,matched_horizon_eval_loss,fixed_minus_matched_nats
+S2,C1e14_S2,609,19955712,2.5977,2.7717,-0.17399999999999993
+S3,C1e14_S3,299,9797632,2.8675,3.1567,-0.2891999999999997
+S4,C1e14_S4,148,4849664,3.3045,4.4829,-1.1784
+S5,A7_matched20M_S5,610,19988480,2.1937,2.6186,-0.4248999999999996

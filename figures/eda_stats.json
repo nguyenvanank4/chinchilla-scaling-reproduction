@@ -1,0 +1,96 @@
+{
+  "train": {
+    "n_tokens": 485861106,
+    "n_stories": 2119719,
+    "tokens_per_story": {
+      "mean": 229.21014813755974,
+      "median": 197.0,
+      "p5": 133.0,
+      "p25": 168.0,
+      "p75": 243.0,
+      "p95": 467.0,
+      "p99": 663.0,
+      "min": 1,
+      "max": 1871
+    },
+    "pct_stories_longer_than_ctx": 21.128225014730724
+  },
+  "val": {
+    "n_tokens": 4884112,
+    "n_stories": 21990,
+    "tokens_per_story": {
+      "mean": 222.10604820372896,
+      "median": 194.0,
+      "p5": 131.0,
+      "p25": 166.0,
+      "p75": 235.0,
+      "p95": 441.5499999999993,
+      "p99": 641.0,
+      "min": 16,
+      "max": 1118
+    },
+    "pct_stories_longer_than_ctx": 18.703956343792633
+  },
+  "token_usage": {
+    "vocab_used": 3986,
+    "vocab_size": 4096,
+    "tokens_rarer_than_100": 126,
+    "top10_share_pct": 30.00537256423238,
+    "top100_share_pct": 60.06852007618819,
+    "top_token_ids": [
+      14,
+      265,
+      199,
+      12,
+      263,
+      266,
+      259,
+      282,
+      304,
+      310,
+      313,
+      315,
+      317,
+      327,
+      279,
+      330,
+      316,
+      341,
+      343,
+      353
+    ],
+    "top20_tokens": [
+      ".",
+      " and",
+      "\n",
+      ",",
+      " the",
+      " to",
+      " a",
+      " was",
+      " it",
+      " her",
+      " She",
+      " He",
+      " They",
+      " said",
+      " he",
+      " \"",
+      " in",
+      " she",
+      " with",
+      " his"
+    ]
+  },
+  "compression": {
+    "chars_per_token": 3.9215965,
+    "sample_tokens": 2000000
+  },
+  "leakage": {
+    "prefix_tokens": 32,
+    "val_stories_checked": 21989,
+    "val_stories_prefix_in_train": 7629,
+    "pct": 34.69462003729137,
+    "duplicate_prefixes_inside_train_pct": 18.941433471575444
+  }
+}
