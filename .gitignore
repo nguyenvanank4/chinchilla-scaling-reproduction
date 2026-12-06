@@ -1,7 +1,10 @@
 ﻿*.bin
 *.pt
 *.pth
+ckpt/
+models/
 __pycache__/
+*.pyc
 .venv/
 .ipynb_checkpoints/
-docs/2203.15556.pdf
+team_a/figures/eda_*
