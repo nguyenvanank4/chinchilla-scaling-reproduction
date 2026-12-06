@@ -1,0 +1,948 @@
+{
+  "runs": [
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C1e14_S1",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S1",
+        "N_total": 458752,
+        "N_nonembed": 196608
+      },
+      "compute": {
+        "C_target": 100000000000000.0,
+        "C_flops_6ND": 100000000000000.0,
+        "D_tokens": 36330450.14880952
+      },
+      "results": {
+        "final_train_loss_smoothed": 9.680023559048502,
+        "final_eval_loss": 9.680023559048502,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            36330450.14880952
+          ],
+          "loss": [
+            9.680023559048502
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C1e14_S2",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S2",
+        "N_total": 835584,
+        "N_nonembed": 442368
+      },
+      "compute": {
+        "C_target": 100000000000000.0,
+        "C_flops_6ND": 100000000000000.0,
+        "D_tokens": 19946129.493464053
+      },
+      "results": {
+        "final_train_loss_smoothed": 9.34777570200467,
+        "final_eval_loss": 9.34777570200467,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            19946129.493464053
+          ],
+          "loss": [
+            9.34777570200467
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C1e14_S3",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S3",
+        "N_total": 1703936,
+        "N_nonembed": 1179648
+      },
+      "compute": {
+        "C_target": 100000000000000.0,
+        "C_flops_6ND": 100000000000000.0,
+        "D_tokens": 9781275.040064102
+      },
+      "results": {
+        "final_train_loss_smoothed": 9.303292927307847,
+        "final_eval_loss": 9.303292927307847,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            9781275.040064102
+          ],
+          "loss": [
+            9.303292927307847
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C1e14_S4",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S4",
+        "N_total": 3440640,
+        "N_nonembed": 2654208
+      },
+      "compute": {
+        "C_target": 100000000000000.0,
+        "C_flops_6ND": 100000000000000.0,
+        "D_tokens": 4844060.01984127
+      },
+      "results": {
+        "final_train_loss_smoothed": 9.617214793661946,
+        "final_eval_loss": 9.617214793661946,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            4844060.01984127
+          ],
+          "loss": [
+            9.617214793661946
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C3e14_S1",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S1",
+        "N_total": 458752,
+        "N_nonembed": 196608
+      },
+      "compute": {
+        "C_target": 300000000000000.0,
+        "C_flops_6ND": 300000000000000.0,
+        "D_tokens": 108991350.44642857
+      },
+      "results": {
+        "final_train_loss_smoothed": 8.794367458311322,
+        "final_eval_loss": 8.794367458311322,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            108991350.44642857
+          ],
+          "loss": [
+            8.794367458311322
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C3e14_S2",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S2",
+        "N_total": 835584,
+        "N_nonembed": 442368
+      },
+      "compute": {
+        "C_target": 300000000000000.0,
+        "C_flops_6ND": 300000000000000.0,
+        "D_tokens": 59838388.48039216
+      },
+      "results": {
+        "final_train_loss_smoothed": 8.35892912178574,
+        "final_eval_loss": 8.35892912178574,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            59838388.48039216
+          ],
+          "loss": [
+            8.35892912178574
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C3e14_S3",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S3",
+        "N_total": 1703936,
+        "N_nonembed": 1179648
+      },
+      "compute": {
+        "C_target": 300000000000000.0,
+        "C_flops_6ND": 300000000000000.0,
+        "D_tokens": 29343825.120192308
+      },
+      "results": {
+        "final_train_loss_smoothed": 8.100338176181358,
+        "final_eval_loss": 8.100338176181358,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            29343825.120192308
+          ],
+          "loss": [
+            8.100338176181358
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C3e14_S4",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S4",
+        "N_total": 3440640,
+        "N_nonembed": 2654208
+      },
+      "compute": {
+        "C_target": 300000000000000.0,
+        "C_flops_6ND": 300000000000000.0,
+        "D_tokens": 14532180.05952381
+      },
+      "results": {
+        "final_train_loss_smoothed": 8.166474121669964,
+        "final_eval_loss": 8.166474121669964,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            14532180.05952381
+          ],
+          "loss": [
+            8.166474121669964
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C3e14_S5",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S5",
+        "N_total": 7340032,
+        "N_nonembed": 6291456
+      },
+      "compute": {
+        "C_target": 300000000000000.0,
+        "C_flops_6ND": 300000000000000.0,
+        "D_tokens": 6811959.402901785
+      },
+      "results": {
+        "final_train_loss_smoothed": 8.582453639489655,
+        "final_eval_loss": 8.582453639489655,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            6811959.402901785
+          ],
+          "loss": [
+            8.582453639489655
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C1e15_S2",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S2",
+        "N_total": 835584,
+        "N_nonembed": 442368
+      },
+      "compute": {
+        "C_target": 1000000000000000.0,
+        "C_flops_6ND": 1000000000000000.0,
+        "D_tokens": 199461294.93464053
+      },
+      "results": {
+        "final_train_loss_smoothed": 7.576929775361322,
+        "final_eval_loss": 7.576929775361322,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            199461294.93464053
+          ],
+          "loss": [
+            7.576929775361322
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C1e15_S3",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S3",
+        "N_total": 1703936,
+        "N_nonembed": 1179648
+      },
+      "compute": {
+        "C_target": 1000000000000000.0,
+        "C_flops_6ND": 1000000000000000.0,
+        "D_tokens": 97812750.40064102
+      },
+      "results": {
+        "final_train_loss_smoothed": 7.127550479717937,
+        "final_eval_loss": 7.127550479717937,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            97812750.40064102
+          ],
+          "loss": [
+            7.127550479717937
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C1e15_S4",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S4",
+        "N_total": 3440640,
+        "N_nonembed": 2654208
+      },
+      "compute": {
+        "C_target": 1000000000000000.0,
+        "C_flops_6ND": 1000000000000000.1,
+        "D_tokens": 48440600.1984127
+      },
+      "results": {
+        "final_train_loss_smoothed": 7.03309109610913,
+        "final_eval_loss": 7.03309109610913,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            48440600.1984127
+          ],
+          "loss": [
+            7.03309109610913
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C1e15_S5",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S5",
+        "N_total": 7340032,
+        "N_nonembed": 6291456
+      },
+      "compute": {
+        "C_target": 1000000000000000.0,
+        "C_flops_6ND": 1000000000000000.0,
+        "D_tokens": 22706531.34300595
+      },
+      "results": {
+        "final_train_loss_smoothed": 7.122332871707327,
+        "final_eval_loss": 7.122332871707327,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            22706531.34300595
+          ],
+          "loss": [
+            7.122332871707327
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C1e15_S6",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S6",
+        "N_total": 15728640,
+        "N_nonembed": 14155776
+      },
+      "compute": {
+        "C_target": 1000000000000000.0,
+        "C_flops_6ND": 1000000000000000.0,
+        "D_tokens": 10596381.293402778
+      },
+      "results": {
+        "final_train_loss_smoothed": 7.601325268291878,
+        "final_eval_loss": 7.601325268291878,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            10596381.293402778
+          ],
+          "loss": [
+            7.601325268291878
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C3e15_S3",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S3",
+        "N_total": 1703936,
+        "N_nonembed": 1179648
+      },
+      "compute": {
+        "C_target": 3000000000000000.0,
+        "C_flops_6ND": 3000000000000000.0,
+        "D_tokens": 293438251.2019231
+      },
+      "results": {
+        "final_train_loss_smoothed": 6.538172816829447,
+        "final_eval_loss": 6.538172816829447,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            293438251.2019231
+          ],
+          "loss": [
+            6.538172816829447
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C3e15_S4",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S4",
+        "N_total": 3440640,
+        "N_nonembed": 2654208
+      },
+      "compute": {
+        "C_target": 3000000000000000.0,
+        "C_flops_6ND": 3000000000000000.0,
+        "D_tokens": 145321800.5952381
+      },
+      "results": {
+        "final_train_loss_smoothed": 6.247576369627583,
+        "final_eval_loss": 6.247576369627583,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            145321800.5952381
+          ],
+          "loss": [
+            6.247576369627583
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C3e15_S5",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S5",
+        "N_total": 7340032,
+        "N_nonembed": 6291456
+      },
+      "compute": {
+        "C_target": 3000000000000000.0,
+        "C_flops_6ND": 2999999999999999.5,
+        "D_tokens": 68119594.02901785
+      },
+      "results": {
+        "final_train_loss_smoothed": 6.220179864477655,
+        "final_eval_loss": 6.220179864477655,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            68119594.02901785
+          ],
+          "loss": [
+            6.220179864477655
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C3e15_S6",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S6",
+        "N_total": 15728640,
+        "N_nonembed": 14155776
+      },
+      "compute": {
+        "C_target": 3000000000000000.0,
+        "C_flops_6ND": 3000000000000000.0,
+        "D_tokens": 31789143.880208332
+      },
+      "results": {
+        "final_train_loss_smoothed": 6.400157390896058,
+        "final_eval_loss": 6.400157390896058,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            31789143.880208332
+          ],
+          "loss": [
+            6.400157390896058
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C3e15_S7",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S7",
+        "N_total": 27262976,
+        "N_nonembed": 25165824
+      },
+      "compute": {
+        "C_target": 3000000000000000.0,
+        "C_flops_6ND": 3000000000000000.0,
+        "D_tokens": 18339890.700120192
+      },
+      "results": {
+        "final_train_loss_smoothed": 6.703807671414372,
+        "final_eval_loss": 6.703807671414372,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            18339890.700120192
+          ],
+          "loss": [
+            6.703807671414372
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C1e16_S4",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S4",
+        "N_total": 3440640,
+        "N_nonembed": 2654208
+      },
+      "compute": {
+        "C_target": 1e+16,
+        "C_flops_6ND": 1e+16,
+        "D_tokens": 484406001.984127
+      },
+      "results": {
+        "final_train_loss_smoothed": 5.64557456342105,
+        "final_eval_loss": 5.64557456342105,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            484406001.984127
+          ],
+          "loss": [
+            5.64557456342105
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C1e16_S5",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S5",
+        "N_total": 7340032,
+        "N_nonembed": 6291456
+      },
+      "compute": {
+        "C_target": 1e+16,
+        "C_flops_6ND": 1e+16,
+        "D_tokens": 227065313.43005952
+      },
+      "results": {
+        "final_train_loss_smoothed": 5.4624014893959085,
+        "final_eval_loss": 5.4624014893959085,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            227065313.43005952
+          ],
+          "loss": [
+            5.4624014893959085
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C1e16_S6",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S6",
+        "N_total": 15728640,
+        "N_nonembed": 14155776
+      },
+      "compute": {
+        "C_target": 1e+16,
+        "C_flops_6ND": 1e+16,
+        "D_tokens": 105963812.93402778
+      },
+      "results": {
+        "final_train_loss_smoothed": 5.479290340600646,
+        "final_eval_loss": 5.479290340600646,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            105963812.93402778
+          ],
+          "loss": [
+            5.479290340600646
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C1e16_S7",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S7",
+        "N_total": 27262976,
+        "N_nonembed": 25165824
+      },
+      "compute": {
+        "C_target": 1e+16,
+        "C_flops_6ND": 1e+16,
+        "D_tokens": 61132969.00040064
+      },
+      "results": {
+        "final_train_loss_smoothed": 5.596955487853517,
+        "final_eval_loss": 5.596955487853517,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            61132969.00040064
+          ],
+          "loss": [
+            5.596955487853517
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "SYN_C1e16_S8",
+      "status": "completed",
+      "synthetic": true,
+      "model": {
+        "name": "S8",
+        "N_total": 51773440,
+        "N_nonembed": 49152000
+      },
+      "compute": {
+        "C_target": 1e+16,
+        "C_flops_6ND": 1e+16,
+        "D_tokens": 32191538.106540084
+      },
+      "results": {
+        "final_train_loss_smoothed": 5.897459060474999,
+        "final_eval_loss": 5.897459060474999,
+        "loss_unit": "nat/token",
+        "train_curve": {
+          "step": [
+            1
+          ],
+          "tokens_seen": [
+            32191538.106540084
+          ],
+          "loss": [
+            5.897459060474999
+          ]
+        }
+      },
+      "synthetic_parameters": {
+        "E": 1.69,
+        "A": 406.4,
+        "B": 410.7,
+        "alpha": 0.34,
+        "beta": 0.28
+      }
+    }
+  ],
+  "parameters": {
+    "E": 1.69,
+    "A": 406.4,
+    "B": 410.7,
+    "alpha": 0.34,
+    "beta": 0.28
+  },
+  "seed": 17
+}

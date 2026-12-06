@@ -1,0 +1,64 @@
+[
+  {
+    "C": 100000000000000.0,
+    "n_points": 4,
+    "N_min": 458752.0,
+    "N_max": 3440640.0,
+    "status": "ok",
+    "warning": "",
+    "coefficients_logN": [
+      0.6607847273640293,
+      -17.701066316649126,
+      121.18397611644104
+    ],
+    "N_opt": 656037.7071070275,
+    "N_total_at_opt": 656037.7071070275,
+    "D_opt": 25405043.77433236,
+    "predicted_loss": 2.640169120355395,
+    "outside_sampled_range": false
+  },
+  {
+    "C": 300000000000000.0,
+    "n_points": 3,
+    "N_min": 458752.0,
+    "N_max": 1703936.0,
+    "status": "ok",
+    "warning": "",
+    "coefficients_logN": [
+      0.24501899709293998,
+      -6.736143969154363,
+      48.56389916560756
+    ],
+    "N_opt": 933005.8257925645,
+    "N_total_at_opt": 933005.8257925645,
+    "D_opt": 53590233.434530035,
+    "predicted_loss": 2.265820127308615,
+    "outside_sampled_range": false
+  },
+  {
+    "C": 3000000000000000.0,
+    "n_points": 2,
+    "N_min": 1703936.0,
+    "N_max": 3440640.0,
+    "status": "insufficient_points",
+    "warning": "At least three distinct model sizes are required for a quadratic fit."
+  },
+  {
+    "C": 1e+16,
+    "n_points": 4,
+    "N_min": 3440640.0,
+    "N_max": 27262976.0,
+    "status": "ok",
+    "warning": "",
+    "coefficients_logN": [
+      0.07995939524665821,
+      -2.5500676980996184,
+      21.915295418002852
+    ],
+    "N_opt": 8419126.704551646,
+    "N_total_at_opt": 8419126.704551646,
+    "D_opt": 197961941.3217304,
+    "predicted_loss": 1.583584413838949,
+    "outside_sampled_range": false
+  }
+]
