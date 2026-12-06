@@ -1,0 +1,7 @@
+D_R2,D_prefactor,N_R2,N_prefactor,a,a_high,a_low,b,b_high,b_low,budgets,mean_tokens_per_parameter,method,n_budgets
+0.9776941442683258,33.17579087679085,0.987778342787936,0.005023743587172698,0.5758965312482787,0.6360555958824518,0.30281768068059994,0.42410346875172195,0.6971823193194051,0.36394440411754636,"[100000000000000.0, 300000000000000.0, 1e+16]",39.93314775519127,Group IsoFLOP,3
+,,,,0.49,,,0.51,,,,,Chinchilla paper summary,
+,,,,0.5,,,0.5,,,,,Chinchilla Approach 1,
+,,,,0.49,,,0.51,,,,,Chinchilla Approach 2,
+,,,,0.46,,,0.54,,,,,Chinchilla Approach 3,
+,,,,0.73,,,0.27,,,,,Kaplan,
