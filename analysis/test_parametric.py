@@ -169,10 +169,10 @@ class FitParametricTests(unittest.TestCase):
             records_with_syn = load_real_records(tmp_path, include_synthetic=True)
             self.assertEqual(len(records_with_syn), 3)
 
-    def test_real_results_dir_loads_13_runs(self) -> None:
+    def test_real_results_dir_loads_24_runs(self) -> None:
         n_arr, d_arr, l_arr, files = load_real_results(PROJECT_ROOT / "results")
-        self.assertEqual(len(files), 13)
-        self.assertEqual(len(n_arr), 13)
+        self.assertEqual(len(files), 24)
+        self.assertEqual(len(n_arr), 24)
         self.assertTrue(all(x > 0 for x in n_arr))
         self.assertTrue(all(x > 0 for x in d_arr))
         self.assertTrue(all(x > 0 for x in l_arr))

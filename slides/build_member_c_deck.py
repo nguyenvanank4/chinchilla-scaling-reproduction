@@ -19,11 +19,9 @@ DECK_PATH = ROOT / "slides" / "member_c_parametric.pptx"
 NAVY = RGBColor(25, 45, 80)
 BLUE = RGBColor(39, 104, 170)
 PALE = RGBColor(235, 242, 250)
-ACCENT_RED = RGBColor(185, 28, 28)
+GREEN_DARK = RGBColor(21, 128, 61)
 GRAY = RGBColor(90, 100, 115)
 WHITE = RGBColor(255, 255, 255)
-
-PROVISIONAL_NOTE = "[SỐ LIỆU TẠM TÍNH 13/24 RUN — SẼ CẬP NHẬT KHI ĐỦ 24 RUN]"
 
 
 def add_text(slide, x, y, w, h, text, size=16, color=NAVY, bold=False, align=None):
@@ -119,6 +117,7 @@ def build_deck() -> Path:
     if not contour_img.is_file():
         raise FileNotFoundError(f"Missing contour figure: {contour_img}")
 
+    n_runs = int(fit_params["num_points"])
     prs = Presentation()
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
@@ -153,7 +152,7 @@ def build_deck() -> Path:
         [
             "Với ngân sách tính toán cố định C ≈ 6ND, nên chia tỷ lệ số tham số (N) và số token (D) như thế nào để cực tiểu hóa loss?",
             "Kaplan et al. (2020): ưu tiên tăng N mạnh hơn D (a = 0.73, b = 0.27).",
-            "Hoffmann et al. (2022 - Chinchilla): tăng cân bằng N và D (a ≈ b ≈ 0.50; Approach 3: a = 0.46, b = 0.54).",
+            "Hoffmann et al. (2022 - Chinchilla): tăng cân bằng N và D (a ≈ b ≈ 0.50; Approach 3 bài báo: a = 0.46, b = 0.54).",
         ],
         15,
     )
@@ -164,12 +163,16 @@ def build_deck() -> Path:
         s1, 7.1, 3.45, 5.3, 2.7,
         [
             "L0: Tái lập chính xác Eq. 4, Eq. 10, Table 3 & kiểm chứng synthetic (< 0.15% sai số).",
-            "C5: Khớp L̂(N,D) = E + A/N^α + B/D^β (L-BFGS-B + Huber) & vẽ đường đồng mức 300 DPI.",
-            "C6 & C7: Kiểm định ngoại suy C < 1e16 → 1e16, đối chiếu 3 nguồn & Calculator (N_opt, D_opt).",
+            f"C5: Khớp L̂(N,D) = E + A/N^α + B/D^β trên đủ {n_runs}/24 run & vẽ contour 300 DPI.",
+            "C6 & C7: Kiểm định ngoại suy C < 1e16 → 1e16 (N_opt sai số -3.13%), đối chiếu 3 nguồn & Calculator.",
         ],
         15,
     )
-    add_text(s1, 0.7, 6.62, 11.9, 0.35, f"Ghi chú tiến độ thực nghiệm: {PROVISIONAL_NOTE}", 12, ACCENT_RED, True)
+    add_text(
+        s1, 0.7, 6.62, 11.9, 0.35,
+        f"Hoàn tất thực nghiệm: {n_runs}/24 run trên 5 ngân sách compute (1e14, 3e14, 1e15, 3e15, 1e16 FLOPs).",
+        12, GREEN_DARK, True,
+    )
     add_text(s1, 12.2, 7.08, 0.55, 0.25, "01", 10, BLUE, True, PP_ALIGN.RIGHT)
 
     # ------------------------------------------------------------------
@@ -179,7 +182,7 @@ def build_deck() -> Path:
         prs,
         "02 | Mức L0: Tái lập Lý thuyết Bài báo Gốc (Hoffmann et al., 2022)",
         2,
-        "Nguồn: results/L0_paper_replication.json & results/L0_fit_synthetic_check.json (độc lập với tiến độ 24 run).",
+        "Nguồn: results/L0_paper_replication.json & results/L0_fit_synthetic_check.json.",
     )
     eq10 = paper_rep["eq10_params"]
     cf = paper_rep["closed_form_eq4"]
@@ -241,7 +244,7 @@ def build_deck() -> Path:
         prs,
         "07 | Approach 3: Đường đồng mức & Kiểm định ngoại suy (C5, C6)",
         7,
-        f"{PROVISIONAL_NOTE} | Nguồn: results/approach3_fit_params.json, figures/fig_approach3_contour.png",
+        f"Kết quả khớp đầy đủ {n_runs}/24 run thực nghiệm | Nguồn: results/approach3_fit_params.json, figures/fig_approach3_contour.png",
     )
     s7.shapes.add_picture(str(contour_img), Inches(0.45), Inches(1.12), width=Inches(7.35))
 
@@ -249,36 +252,36 @@ def build_deck() -> Path:
     acmp = extrap["allocation_comparison"]
     heval = extrap["holdout_loss_evaluation"]
 
-    add_card(s7, 8.0, 1.12, 4.8, 2.45, PALE)
-    add_text(s7, 8.2, 1.25, 4.45, 0.35, "KẾT QUẢ KHỚP (13/24 RUN TẠM TÍNH)", 14, BLUE, True)
+    add_card(s7, 8.0, 1.12, 4.8, 2.5, PALE)
+    add_text(s7, 8.2, 1.24, 4.45, 0.35, f"KẾT QUẢ KHỚP ({n_runs}/24 RUN THỰC NGHIỆM)", 14, BLUE, True)
     add_bullets(
-        s7, 8.2, 1.62, 4.45, 1.85,
+        s7, 8.2, 1.60, 4.45, 1.9,
         [
-            f"E={fit_params['E']:.3f}, α={fit_params['alpha']:.3f}, β={fit_params['beta']:.3f}",
-            f"a = {fit_params['a']:.4f}, b = {fit_params['b']:.4f} (eval loss)",
-            f"RMSE = {fit_params['fit_quality']['rmse']:.4f}, R² = {fit_params['fit_quality']['r2']:.4f}",
+            f"E={fit_params['E']:.4f}, A={fit_params['A']:.2f}, B={fit_params['B']:,.2f}",
+            f"α={fit_params['alpha']:.4f}, β={fit_params['beta']:.4f} → a={fit_params['a']:.4f}, b={fit_params['b']:.4f}",
+            f"R² = {fit_params['fit_quality']['r2']:.4f}, RMSE = {fit_params['fit_quality']['rmse']:.4f}, MAE = {fit_params['fit_quality']['mae']:.4f}",
         ],
-        13.5, space_after=6,
+        13, space_after=5,
     )
 
-    add_text(s7, 8.0, 3.7, 4.8, 0.35, "NGOẠI SUY C < 1e16 → C = 1e16 (C6)", 14, BLUE, True)
+    add_text(s7, 8.0, 3.72, 4.8, 0.35, "NGOẠI SUY C < 1e16 → C = 1e16 (C6)", 14, BLUE, True)
     t7_rows = [
-        ("Đại lượng", "Extrap (9 run)", "Full (13 run)", "Sai số"),
+        ("Đại lượng", f"Extrap ({extrap['num_train_points']} run)", f"Full ({n_runs} run)", "Sai số"),
         ("N_opt", f"{acmp['N_opt']['extrapolated']/1e6:.2f}M", f"{acmp['N_opt']['full_fit']/1e6:.2f}M",
-         f"{acmp['N_opt']['signed_pct_error']:+.1f}%"),
+         f"{acmp['N_opt']['signed_pct_error']:+.2f}%"),
         ("D_opt", f"{acmp['D_opt']['extrapolated']/1e6:.1f}M", f"{acmp['D_opt']['full_fit']/1e6:.1f}M",
-         f"{acmp['D_opt']['signed_pct_error']:+.1f}%"),
-        ("Loss L̂", f"{acmp['predicted_loss']['extrapolated']:.3f}", f"{acmp['predicted_loss']['full_fit']:.3f}",
+         f"{acmp['D_opt']['signed_pct_error']:+.2f}%"),
+        ("Loss L̂", f"{acmp['predicted_loss']['extrapolated']:.4f}", f"{acmp['predicted_loss']['full_fit']:.4f}",
          f"{acmp['predicted_loss']['signed_pct_error']:+.2f}%"),
     ]
-    t7 = s7.shapes.add_table(len(t7_rows), 4, Inches(8.0), Inches(4.08), Inches(4.8), Inches(2.0)).table
-    style_table(t7, (1.15, 1.25, 1.25, 1.15), t7_rows, font_size=12, header_size=12, highlight_row=3)
+    t7 = s7.shapes.add_table(len(t7_rows), 4, Inches(8.0), Inches(4.1), Inches(4.8), Inches(2.0)).table
+    style_table(t7, (1.15, 1.25, 1.25, 1.15), t7_rows, font_size=12, header_size=12, highlight_row=1)
 
     add_text(
         s7, 8.0, 6.18, 4.8, 0.72,
-        f"Holdout C=1e16 (4 run): RMSE={heval['holdout_rmse_extrap']:.4f}, MAPE={heval['holdout_mape_extrap_pct']:.2f}%.\n"
-        f"{PROVISIONAL_NOTE}",
-        11.5, ACCENT_RED, True,
+        f"Holdout C=1e16 ({extrap['num_holdout_points']} run): RMSE={heval['holdout_rmse_extrap']:.4f}, MAPE={heval['holdout_mape_extrap_pct']:.2f}%.\n"
+        f"Bổ sung đủ dải 1e15 & 3e15 giúp sai số ngoại suy N_opt chỉ còn {acmp['N_opt']['signed_pct_error']:+.2f}%.",
+        11.5, GREEN_DARK, True,
     )
 
     # ------------------------------------------------------------------
@@ -288,7 +291,7 @@ def build_deck() -> Path:
         prs,
         "10 | Tổng hợp Đối chiếu 3 Nguồn & Kết luận (C7)",
         10,
-        f"{PROVISIONAL_NOTE} | Nguồn: results/comparison_3_sources.json",
+        f"Tổng hợp đầy đủ {n_runs}/24 run thực nghiệm | Nguồn: results/comparison_3_sources.json",
     )
 
     t10_rows = [
@@ -314,13 +317,15 @@ def build_deck() -> Path:
     t10 = s10.shapes.add_table(len(t10_rows), 6, Inches(0.6), Inches(1.2), Inches(12.1), Inches(3.7)).table
     style_table(t10, (4.3, 1.1, 1.1, 1.9, 2.0, 1.7), t10_rows, font_size=12, header_size=12, highlight_row=6)
 
+    s3_primary = comparison["source_3_parametric"]["primary"]
+    s3_train = comparison["source_3_parametric"]["alternate_loss_type"]
     add_card(s10, 0.6, 5.1, 12.1, 1.78, PALE)
-    add_text(s10, 0.85, 5.22, 11.6, 0.35, f"KẾT LUẬN TỔNG HỢP — {PROVISIONAL_NOTE}", 14, BLUE, True)
+    add_text(s10, 0.85, 5.22, 11.6, 0.35, f"KẾT LUẬN TỔNG HỢP ({n_runs}/24 RUN THỰC NGHIỆM)", 14, BLUE, True)
     add_bullets(
         s10, 0.85, 5.6, 11.6, 1.2,
         [
-            "Trên TinyStories (13/24 run), cả Approach 2 (a ≈ 0.572–0.576) và Approach 3 (a ≈ 0.632–0.657) đều cho xu hướng nhất quán, nằm giữa Chinchilla (0.46) và Kaplan (0.73); tại C = 1e16 đề xuất N_opt ≈ 8.4M–10.2M, D/N ≈ 16–23.5.",
-            "Hạn chế hiện tại: còn thiếu 11/24 run (đặc biệt cụm C = 1e15). Sau khi bổ sung đủ 24 run, chỉ cần chạy lại fit_parametric.py & predict.py để hoàn thiện số liệu bảo vệ cuối kỳ.",
+            f"Trên TinyStories (24/24 run), Approach 3 cho a={s3_primary['a']:.4f} (eval) / {s3_train['a']:.4f} (train), nhất quán với IsoFLOP (a≈0.572–0.576) và nằm giữa Chinchilla (0.46) với Kaplan (0.73); tại C=1e16 đề xuất N_opt≈8.0M–8.9M, D/N≈21.1–26.3.",
+            f"Kiểm định ngoại suy C6 (19 run C<1e16 → 1e16) đạt sai số phân bổ N_opt chỉ {acmp['N_opt']['signed_pct_error']:+.2f}% và D_opt {acmp['D_opt']['signed_pct_error']:+.2f}%, khẳng định độ tin cậy của mô hình tham số Approach 3.",
         ],
         13.5, space_after=6,
     )
@@ -332,4 +337,3 @@ def build_deck() -> Path:
 
 if __name__ == "__main__":
     print(f"Created {build_deck()}")
-
