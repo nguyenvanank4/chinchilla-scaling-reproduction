@@ -272,40 +272,135 @@ def generate_synthetic_grid(
 
 IGNORED_RESULT_FILENAMES: set[str] = {
     "approach3_fit_params.json",
+    "comparison_3_sources.json",
     "isoflop_fit_results.json",
     "bootstrap_results.json",
 }
 
+VALID_LOSS_TYPES: tuple[str, ...] = ("eval", "train")
+VALID_PARAM_TYPES: tuple[str, ...] = ("total", "nonembed")
 
-def _extract_point_from_dict(item: dict[str, Any]) -> tuple[float, float, float] | None:
-    """Extract (N, D, L) from a run dictionary supporting common key names."""
-    n_keys = ("N", "num_params", "n_params", "params")
-    d_keys = ("D", "tokens", "num_tokens", "n_tokens", "training_tokens")
-    l_keys = ("L", "final_loss", "val_loss", "smoothed_loss", "loss")
+
+def _validate_load_options(loss_type: str, param_type: str) -> None:
+    if loss_type not in VALID_LOSS_TYPES:
+        raise ValueError(f"Unsupported loss_type {loss_type!r}; expected one of {VALID_LOSS_TYPES}.")
+    if param_type not in VALID_PARAM_TYPES:
+        raise ValueError(f"Unsupported param_type {param_type!r}; expected one of {VALID_PARAM_TYPES}.")
+
+
+def _to_positive_float(value: Any) -> float | None:
+    if value is None:
+        return None
+    try:
+        val = float(value)
+    except (TypeError, ValueError):
+        return None
+    return val if math.isfinite(val) and val > 0.0 else None
+
+
+def _extract_schema1_record(
+    item: dict[str, Any],
+    source_name: str,
+    loss_type: str = "eval",
+    param_type: str = "total",
+) -> dict[str, Any] | None:
+    """Extract normalized Schema 1.0 fields from a single run dict."""
+    _validate_load_options(loss_type, param_type)
+
+    model_block = item.get("model")
+    compute_block = item.get("compute")
+    results_block = item.get("results")
+    if not (isinstance(model_block, dict) and isinstance(compute_block, dict) and isinstance(results_block, dict)):
+        return None
+
+    status = item.get("status", "completed")
+    if status != "completed":
+        return None
+
+    n_total = _to_positive_float(model_block.get("N_total"))
+    n_nonembed = _to_positive_float(model_block.get("N_nonembed"))
+    d_tokens = _to_positive_float(compute_block.get("D_tokens"))
+    c_flops_6nd = _to_positive_float(compute_block.get("C_flops_6ND"))
+    c_target = _to_positive_float(compute_block.get("C_target")) or c_flops_6nd
+    eval_loss = _to_positive_float(results_block.get("final_eval_loss"))
+    train_loss = _to_positive_float(results_block.get("final_train_loss_smoothed"))
+
+    n_selected = n_total if param_type == "total" else n_nonembed
+    l_selected = eval_loss if loss_type == "eval" else train_loss
+
+    if n_selected is None or d_tokens is None or l_selected is None:
+        return None
+
+    if c_flops_6nd is None and n_total is not None:
+        c_flops_6nd = compute_flops_6nd(n_total, d_tokens)
+    if c_target is None:
+        c_target = c_flops_6nd if c_flops_6nd is not None else compute_flops_6nd(n_selected, d_tokens)
+
+    return {
+        "run_id": str(item.get("run_id") or Path(source_name).stem),
+        "model": str(model_block.get("name") or ""),
+        "source_file": source_name,
+        "synthetic": bool(item.get("synthetic", False)),
+        "N_total": n_total,
+        "N_nonembed": n_nonembed,
+        "N": n_selected,
+        "D_tokens": d_tokens,
+        "C_target": c_target,
+        "C_flops_6ND": c_flops_6nd if c_flops_6nd is not None else c_target,
+        "eval_loss": eval_loss,
+        "train_loss": train_loss,
+        "L": l_selected,
+    }
+
+
+def _extract_point_from_dict(
+    item: dict[str, Any],
+    loss_type: str = "eval",
+    param_type: str = "total",
+) -> tuple[float, float, float] | None:
+    """Extract (N, D, L) from Schema 1.0 nested dicts or legacy flat dicts."""
+    _validate_load_options(loss_type, param_type)
+
+    schema1 = _extract_schema1_record(item, source_name="", loss_type=loss_type, param_type=param_type)
+    if schema1 is not None:
+        return (float(schema1["N"]), float(schema1["D_tokens"]), float(schema1["L"]))
+
+    # Do not fall back to legacy flat keys if this was an incomplete/invalid Schema 1.0 object
+    if isinstance(item.get("model"), dict) and isinstance(item.get("compute"), dict) and isinstance(item.get("results"), dict):
+        return None
+
+    n_keys = ("N_total", "N", "num_params", "n_params", "params") if param_type == "total" else ("N_nonembed", "N", "num_params", "n_params", "params")
+    d_keys = ("D_tokens", "D", "tokens", "num_tokens", "n_tokens", "training_tokens")
+    if loss_type == "eval":
+        l_keys = ("final_eval_loss", "eval_loss", "val_loss", "L", "final_loss", "loss")
+    else:
+        l_keys = ("final_train_loss_smoothed", "train_loss", "smoothed_loss", "L", "final_loss", "loss")
 
     n_val = next((item[k] for k in n_keys if k in item and item[k] is not None), None)
     d_val = next((item[k] for k in d_keys if k in item and item[k] is not None), None)
     l_val = next((item[k] for k in l_keys if k in item and item[k] is not None), None)
 
-    if n_val is None or d_val is None or l_val is None:
-        return None
-    try:
-        n_f, d_f, l_f = float(n_val), float(d_val), float(l_val)
-    except (TypeError, ValueError):
-        return None
-    if n_f > 0 and d_f > 0 and l_f > 0:
+    n_f = _to_positive_float(n_val)
+    d_f = _to_positive_float(d_val)
+    l_f = _to_positive_float(l_val)
+    if n_f is not None and d_f is not None and l_f is not None:
         return (n_f, d_f, l_f)
     return None
 
 
-def load_real_results(results_dir: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[str]]:
-    """Read all results/*.json excluding files starting with 'L0_'."""
-    N_list: list[float] = []
-    D_list: list[float] = []
-    L_list: list[float] = []
-    loaded_files: list[str] = []
+def load_real_records(
+    results_dir: Path,
+    loss_type: str = "eval",
+    param_type: str = "total",
+    include_synthetic: bool = False,
+) -> list[dict[str, Any]]:
+    """Read Schema 1.0 run files `results/C*.json` (excluding L0_* and summary JSONs)."""
+    _validate_load_options(loss_type, param_type)
+    if not results_dir.exists():
+        return []
 
-    for json_path in sorted(results_dir.glob("*.json")):
+    records: list[dict[str, Any]] = []
+    for json_path in sorted(results_dir.glob("C*.json")):
         if json_path.name.startswith("L0_") or json_path.name in IGNORED_RESULT_FILENAMES:
             continue
 
@@ -321,18 +416,61 @@ def load_real_results(results_dir: Path) -> tuple[np.ndarray, np.ndarray, np.nda
         elif isinstance(payload, list):
             candidates.extend(x for x in payload if isinstance(x, dict))
 
-        file_count = 0
         for item in candidates:
-            extracted = _extract_point_from_dict(item)
-            if extracted is not None:
-                n_val, d_val, l_val = extracted
-                N_list.append(n_val)
-                D_list.append(d_val)
-                L_list.append(l_val)
-                file_count += 1
+            rec = _extract_schema1_record(
+                item,
+                source_name=json_path.name,
+                loss_type=loss_type,
+                param_type=param_type,
+            )
+            if rec is None:
+                # Support legacy flat-dict run files named C*.json if encountered
+                pts = _extract_point_from_dict(item, loss_type=loss_type, param_type=param_type)
+                if pts is None:
+                    continue
+                n_val, d_val, l_val = pts
+                c_val = _to_positive_float(item.get("C_target")) or _to_positive_float(item.get("C_flops_6ND")) or compute_flops_6nd(n_val, d_val)
+                is_syn = bool(item.get("synthetic", False))
+                rec = {
+                    "run_id": str(item.get("run_id") or json_path.stem),
+                    "model": str(item.get("model") or ""),
+                    "source_file": json_path.name,
+                    "synthetic": is_syn,
+                    "N_total": n_val if param_type == "total" else None,
+                    "N_nonembed": n_val if param_type == "nonembed" else None,
+                    "N": n_val,
+                    "D_tokens": d_val,
+                    "C_target": c_val,
+                    "C_flops_6ND": compute_flops_6nd(n_val, d_val),
+                    "eval_loss": l_val if loss_type == "eval" else None,
+                    "train_loss": l_val if loss_type == "train" else None,
+                    "L": l_val,
+                }
+            if rec["synthetic"] and not include_synthetic:
+                continue
+            records.append(rec)
 
-        if file_count > 0:
-            loaded_files.append(json_path.name)
+    records.sort(key=lambda r: (float(r["C_target"]), float(r["N"])))
+    return records
+
+
+def load_real_results(
+    results_dir: Path,
+    loss_type: str = "eval",
+    param_type: str = "total",
+    include_synthetic: bool = False,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[str]]:
+    """Read real `results/C*.json` runs and return (N_arr, D_arr, L_arr, loaded_files)."""
+    records = load_real_records(
+        results_dir,
+        loss_type=loss_type,
+        param_type=param_type,
+        include_synthetic=include_synthetic,
+    )
+    N_list = [float(r["N"]) for r in records]
+    D_list = [float(r["D_tokens"]) for r in records]
+    L_list = [float(r["L"]) for r in records]
+    loaded_files = list(dict.fromkeys(str(r["source_file"]) for r in records))
 
     return (
         np.asarray(N_list, dtype=np.float64),
@@ -463,40 +601,107 @@ def run_synthetic_check(
     return payload
 
 
-def run_real_fit(results_dir: Path, output_path: Path) -> dict[str, Any]:
-    """Fit Approach 3 parametric model on real experiment logs in results/*.json."""
-    N_arr, D_arr, L_arr, loaded_files = load_real_results(results_dir)
-    if len(N_arr) < 5:
+def run_real_fit(
+    results_dir: Path,
+    output_path: Path,
+    loss_type: str = "eval",
+    param_type: str = "total",
+) -> dict[str, Any]:
+    """Fit Approach 3 parametric model on real experiment logs in results/C*.json."""
+    _validate_load_options(loss_type, param_type)
+    records = load_real_records(results_dir, loss_type=loss_type, param_type=param_type)
+    loaded_files = list(dict.fromkeys(str(r["source_file"]) for r in records))
+    if len(records) < 5:
         raise SystemExit(
             f"Khong du du lieu thuc nghiem trong '{results_dir}' "
-            f"(tim thay {len(N_arr)} diem tu {len(loaded_files)} file, can toi thieu 5 diem). "
+            f"(tim thay {len(records)} diem tu {len(loaded_files)} file, can toi thieu 5 diem). "
             "Hay chay voi `--test-synthetic` de kiem thu pipeline truoc."
         )
 
+    N_arr = np.asarray([float(r["N"]) for r in records], dtype=np.float64)
+    D_arr = np.asarray([float(r["D_tokens"]) for r in records], dtype=np.float64)
+    L_arr = np.asarray([float(r["L"]) for r in records], dtype=np.float64)
+
     fitted = fit_parametric_loss(N_arr, D_arr, L_arr, delta=DEFAULT_HUBER_DELTA)
+
+    L_pred = np.asarray(
+        [
+            predict_loss(
+                float(n_i),
+                float(d_i),
+                E=float(fitted["E"]),
+                A=float(fitted["A"]),
+                B=float(fitted["B"]),
+                alpha=float(fitted["alpha"]),
+                beta=float(fitted["beta"]),
+            )
+            for n_i, d_i in zip(N_arr, D_arr)
+        ],
+        dtype=np.float64,
+    )
+    residuals = L_pred - L_arr
+    rmse = float(np.sqrt(np.mean(residuals**2)))
+    mae = float(np.mean(np.abs(residuals)))
+    max_abs_err = float(np.max(np.abs(residuals)))
+    ss_res = float(np.sum(residuals**2))
+    ss_tot = float(np.sum((L_arr - np.mean(L_arr)) ** 2))
+    r2 = float(1.0 - ss_res / ss_tot) if ss_tot > 0.0 else 1.0
+
+    data_points = []
+    for rec, pred_val, res_val in zip(records, L_pred, residuals):
+        data_points.append(
+            {
+                "run_id": rec["run_id"],
+                "model": rec["model"],
+                "source_file": rec["source_file"],
+                "C_target": rec["C_target"],
+                "C_flops_6ND": rec["C_flops_6ND"],
+                "N_total": rec["N_total"],
+                "N_nonembed": rec["N_nonembed"],
+                "N": rec["N"],
+                "D_tokens": rec["D_tokens"],
+                "eval_loss": rec["eval_loss"],
+                "train_loss": rec["train_loss"],
+                "observed_loss": rec["L"],
+                "predicted_loss": float(pred_val),
+                "residual": float(res_val),
+            }
+        )
 
     payload: dict[str, Any] = {
         "metadata": {
             "mode": "real_data_fit",
             "method": "L-BFGS-B + Huber Loss (delta=1e-3) + logsumexp",
             "huber_delta": DEFAULT_HUBER_DELTA,
+            "loss_type": loss_type,
+            "param_type": param_type,
+            "num_files": len(loaded_files),
             "source_files": loaded_files,
             "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         },
         **fitted,
+        "fit_quality": {
+            "huber_loss": float(fitted["huber_loss"]),
+            "rmse": rmse,
+            "mae": mae,
+            "max_abs_error": max_abs_err,
+            "r2": r2,
+        },
+        "data_points": data_points,
     }
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2, ensure_ascii=False)
 
-    sep = "=" * 78
+    sep = "=" * 86
     print(sep)
     print("APPROACH 3 - PARAMETRIC LOSS FITTING (REAL EXPERIMENT DATA)")
     print(sep)
+    print(f"  Che do          : loss_type={loss_type}, param_type={param_type}")
     print(f"  So file doc vao : {len(loaded_files)} ({', '.join(loaded_files)})")
     print(f"  So diem du lieu : {fitted['num_points']}")
-    print(f"  Huber loss      : {fitted['huber_loss']:.6e}")
+    print(f"  Huber loss      : {fitted['huber_loss']:.6e} | RMSE={rmse:.6f} | MAE={mae:.6f} | R2={r2:.6f}")
     print(
         f"  Tham so khop    : E={fitted['E']:.6f}, A={fitted['A']:.4f}, B={fitted['B']:.4f}, "
         f"alpha={fitted['alpha']:.6f}, beta={fitted['beta']:.6f}"
@@ -519,6 +724,30 @@ def parse_args() -> argparse.Namespace:
         help="Sinh 24 diem du lieu tong hop (S1-S8, C=1e14..1e16) tu Eq. 10 va kiem tra khoi phuc tham so.",
     )
     parser.add_argument(
+        "--loss-type",
+        choices=VALID_LOSS_TYPES,
+        default="eval",
+        help="Loai loss su dung tu Schema 1.0: eval (mac dinh) hoac train.",
+    )
+    parser.add_argument(
+        "--param-type",
+        choices=VALID_PARAM_TYPES,
+        default="total",
+        help="Loai tham so mo hinh: total (N_total, mac dinh) hoac nonembed (N_nonembed).",
+    )
+    parser.add_argument(
+        "--results-dir",
+        type=Path,
+        default=None,
+        help="Thu muc chua log ket qua (mac dinh: <project_root>/results).",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="Duong dan file JSON dau ra (mac dinh: results/approach3_fit_params.json).",
+    )
+    parser.add_argument(
         "--noise-std",
         type=float,
         default=0.002,
@@ -539,18 +768,22 @@ def main() -> None:
 
     args = parse_args()
     project_root = Path(__file__).resolve().parent.parent
-    results_dir = project_root / "results"
+    results_dir = args.results_dir if args.results_dir is not None else project_root / "results"
 
     if args.test_synthetic:
+        out_path = args.output if args.output is not None else results_dir / "L0_fit_synthetic_check.json"
         run_synthetic_check(
-            output_path=results_dir / "L0_fit_synthetic_check.json",
+            output_path=out_path,
             noise_std=args.noise_std,
             seed=args.seed,
         )
     else:
+        out_path = args.output if args.output is not None else results_dir / "approach3_fit_params.json"
         run_real_fit(
             results_dir=results_dir,
-            output_path=results_dir / "approach3_fit_params.json",
+            output_path=out_path,
+            loss_type=args.loss_type,
+            param_type=args.param_type,
         )
 
 

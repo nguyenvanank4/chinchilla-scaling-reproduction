@@ -8,3 +8,5 @@ __pycache__/
 .venv/
 .ipynb_checkpoints/
 team_a/figures/eda_*
+docs/2203.15556.pdf
+graphify-out/
