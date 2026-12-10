@@ -118,12 +118,19 @@ def load_runs(paths: list[Path], include_synthetic: bool = False) -> list[dict[s
     return rows
 
 
+NON_RUN_PREFIXES = ("L0_", "approach3_", "comparison_")
+
+
 def result_paths(input_path: Path, pattern: str = "*.json") -> list[Path]:
     if input_path.is_file():
         return [input_path]
     if not input_path.is_dir():
         raise FileNotFoundError(f"input path does not exist: {input_path}")
-    return sorted(input_path.glob(pattern))
+    return [
+        path
+        for path in sorted(input_path.glob(pattern))
+        if not path.name.startswith(NON_RUN_PREFIXES)
+    ]
 
 
 def json_safe(value: Any) -> Any:

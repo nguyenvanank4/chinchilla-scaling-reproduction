@@ -19,46 +19,74 @@
   },
   {
     "C": 300000000000000.0,
-    "n_points": 3,
+    "n_points": 5,
     "N_min": 458752.0,
-    "N_max": 1703936.0,
+    "N_max": 7340032.0,
     "status": "ok",
     "warning": "",
     "coefficients_logN": [
-      0.24501899709293998,
-      -6.736143969154363,
-      48.56389916560756
+      0.43252456552979995,
+      -11.954699962876065,
+      84.78191333831525
     ],
-    "N_opt": 933005.8257925645,
-    "N_total_at_opt": 933005.8257925645,
-    "D_opt": 53590233.434530035,
-    "predicted_loss": 2.265820127308615,
+    "N_opt": 1004175.5777419325,
+    "N_total_at_opt": 1004175.5777419325,
+    "D_opt": 49792089.26036013,
+    "predicted_loss": 2.1768646358603974,
+    "outside_sampled_range": false
+  },
+  {
+    "C": 1000000000000000.0,
+    "n_points": 5,
+    "N_min": 835584.0,
+    "N_max": 15728640.0,
+    "status": "ok",
+    "warning": "",
+    "coefficients_logN": [
+      0.3834813098431063,
+      -11.175666528794872,
+      83.24504925648128
+    ],
+    "N_opt": 2129358.745302761,
+    "N_total_at_opt": 2129358.745302761,
+    "D_opt": 78270825.4465451,
+    "predicted_loss": 1.8228787640493778,
     "outside_sampled_range": false
   },
   {
     "C": 3000000000000000.0,
-    "n_points": 2,
+    "n_points": 5,
     "N_min": 1703936.0,
-    "N_max": 3440640.0,
-    "status": "insufficient_points",
-    "warning": "At least three distinct model sizes are required for a quadratic fit."
-  },
-  {
-    "C": 1e+16,
-    "n_points": 4,
-    "N_min": 3440640.0,
     "N_max": 27262976.0,
     "status": "ok",
     "warning": "",
     "coefficients_logN": [
-      0.07995939524665821,
-      -2.5500676980996184,
-      21.915295418002852
+      0.33134912208807915,
+      -10.122492534916672,
+      78.94079520927828
     ],
-    "N_opt": 8419126.704551646,
-    "N_total_at_opt": 8419126.704551646,
-    "D_opt": 197961941.3217304,
-    "predicted_loss": 1.583584413838949,
+    "N_opt": 4302312.721586322,
+    "N_total_at_opt": 4302312.721586322,
+    "D_opt": 116216563.59178908,
+    "predicted_loss": 1.6319627052596246,
+    "outside_sampled_range": false
+  },
+  {
+    "C": 1e+16,
+    "n_points": 5,
+    "N_min": 3440640.0,
+    "N_max": 51773440.0,
+    "status": "ok",
+    "warning": "",
+    "coefficients_logN": [
+      0.27911792713562755,
+      -8.903936039434795,
+      72.4835606896973
+    ],
+    "N_opt": 8453852.849159312,
+    "N_total_at_opt": 8453852.849159312,
+    "D_opt": 197148767.12485093,
+    "predicted_loss": 1.474079313907339,
     "outside_sampled_range": false
   }
 ]
