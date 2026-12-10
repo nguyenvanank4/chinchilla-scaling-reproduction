@@ -469,6 +469,591 @@
       "source": "eval_curve"
     },
     {
+      "run_id": "C1e15_S2",
+      "model": "S2",
+      "N": 835584,
+      "D_tokens": 16613376,
+      "C": 83291227029504,
+      "loss": 2.6983,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S2",
+      "model": "S2",
+      "N": 835584,
+      "D_tokens": 33226752,
+      "C": 166582454059008,
+      "loss": 2.4222,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S2",
+      "model": "S2",
+      "N": 835584,
+      "D_tokens": 49840128,
+      "C": 249873681088512,
+      "loss": 2.3218,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S2",
+      "model": "S2",
+      "N": 835584,
+      "D_tokens": 66453504,
+      "C": 333164908118016,
+      "loss": 2.2686,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S2",
+      "model": "S2",
+      "N": 835584,
+      "D_tokens": 83066880,
+      "C": 416456135147520,
+      "loss": 2.2295,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S2",
+      "model": "S2",
+      "N": 835584,
+      "D_tokens": 99680256,
+      "C": 499747362177024,
+      "loss": 2.1966,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S2",
+      "model": "S2",
+      "N": 835584,
+      "D_tokens": 116293632,
+      "C": 583038589206528,
+      "loss": 2.166,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S2",
+      "model": "S2",
+      "N": 835584,
+      "D_tokens": 132907008,
+      "C": 666329816236032,
+      "loss": 2.1401,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S2",
+      "model": "S2",
+      "N": 835584,
+      "D_tokens": 149520384,
+      "C": 749621043265536,
+      "loss": 2.1169,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S2",
+      "model": "S2",
+      "N": 835584,
+      "D_tokens": 166133760,
+      "C": 832912270295040,
+      "loss": 2.098,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S2",
+      "model": "S2",
+      "N": 835584,
+      "D_tokens": 182747136,
+      "C": 916203497324544,
+      "loss": 2.0886,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S2",
+      "model": "S2",
+      "N": 835584,
+      "D_tokens": 199360512,
+      "C": 999494724354048,
+      "loss": 2.0808,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S2",
+      "model": "S2",
+      "N": 835584,
+      "D_tokens": 199458816,
+      "C": 999987571851264,
+      "loss": 2.0812,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S3",
+      "model": "S3",
+      "N": 1703936,
+      "D_tokens": 8126464,
+      "C": 83081847373824,
+      "loss": 2.988,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S3",
+      "model": "S3",
+      "N": 1703936,
+      "D_tokens": 16252928,
+      "C": 166163694747648,
+      "loss": 2.5406,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S3",
+      "model": "S3",
+      "N": 1703936,
+      "D_tokens": 24379392,
+      "C": 249245542121472,
+      "loss": 2.3566,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S3",
+      "model": "S3",
+      "N": 1703936,
+      "D_tokens": 32505856,
+      "C": 332327389495296,
+      "loss": 2.2587,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S3",
+      "model": "S3",
+      "N": 1703936,
+      "D_tokens": 40632320,
+      "C": 415409236869120,
+      "loss": 2.187,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S3",
+      "model": "S3",
+      "N": 1703936,
+      "D_tokens": 48758784,
+      "C": 498491084242944,
+      "loss": 2.1345,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S3",
+      "model": "S3",
+      "N": 1703936,
+      "D_tokens": 56885248,
+      "C": 581572931616768,
+      "loss": 2.0912,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S3",
+      "model": "S3",
+      "N": 1703936,
+      "D_tokens": 65011712,
+      "C": 664654778990592,
+      "loss": 2.0558,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S3",
+      "model": "S3",
+      "N": 1703936,
+      "D_tokens": 73138176,
+      "C": 747736626364416,
+      "loss": 2.0261,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S3",
+      "model": "S3",
+      "N": 1703936,
+      "D_tokens": 81264640,
+      "C": 830818473738240,
+      "loss": 2.0008,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S3",
+      "model": "S3",
+      "N": 1703936,
+      "D_tokens": 89391104,
+      "C": 913900321112064,
+      "loss": 1.9834,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S3",
+      "model": "S3",
+      "N": 1703936,
+      "D_tokens": 97517568,
+      "C": 996982168485888,
+      "loss": 1.9744,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S3",
+      "model": "S3",
+      "N": 1703936,
+      "D_tokens": 97812480,
+      "C": 999997235527680,
+      "loss": 1.9743,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 4030464,
+      "C": 83204253941760,
+      "loss": 3.367,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 8060928,
+      "C": 166408507883520,
+      "loss": 2.8068,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 12091392,
+      "C": 249612761825280,
+      "loss": 2.5407,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 16121856,
+      "C": 332817015767040,
+      "loss": 2.3761,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 20152320,
+      "C": 416021269708800,
+      "loss": 2.2703,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 24182784,
+      "C": 499225523650560,
+      "loss": 2.1896,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 28213248,
+      "C": 582429777592320,
+      "loss": 2.122,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 32243712,
+      "C": 665634031534080,
+      "loss": 2.0759,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 36274176,
+      "C": 748838285475840,
+      "loss": 2.035,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 40304640,
+      "C": 832042539417600,
+      "loss": 1.9997,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 44335104,
+      "C": 915246793359360,
+      "loss": 1.978,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 48365568,
+      "C": 998451047301120,
+      "loss": 1.9656,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 48431104,
+      "C": 999803961999360,
+      "loss": 1.9659,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 1867776,
+      "C": 82257213652992,
+      "loss": 4.3571,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 3735552,
+      "C": 164514427305984,
+      "loss": 3.599,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 5603328,
+      "C": 246771640958976,
+      "loss": 3.1807,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 7471104,
+      "C": 329028854611968,
+      "loss": 2.8977,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 9338880,
+      "C": 411286068264960,
+      "loss": 2.7157,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 11206656,
+      "C": 493543281917952,
+      "loss": 2.5765,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 13074432,
+      "C": 575800495570944,
+      "loss": 2.4714,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 14942208,
+      "C": 658057709223936,
+      "loss": 2.3881,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 16809984,
+      "C": 740314922876928,
+      "loss": 2.3224,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 18677760,
+      "C": 822572136529920,
+      "loss": 2.2724,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 20545536,
+      "C": 904829350182912,
+      "loss": 2.2382,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 22413312,
+      "C": 987086563835904,
+      "loss": 2.2143,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 22708224,
+      "C": 1000074544939008,
+      "loss": 2.2125,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 851968,
+      "C": 80401787781120,
+      "loss": 5.7748,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 1703936,
+      "C": 160803575562240,
+      "loss": 5.5451,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 2555904,
+      "C": 241205363343360,
+      "loss": 4.9276,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 3407872,
+      "C": 321607151124480,
+      "loss": 4.4832,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 4259840,
+      "C": 402008938905600,
+      "loss": 4.1665,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 5111808,
+      "C": 482410726686720,
+      "loss": 3.9684,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 5963776,
+      "C": 562812514467840,
+      "loss": 3.8251,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 6815744,
+      "C": 643214302248960,
+      "loss": 3.7091,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 7667712,
+      "C": 723616090030080,
+      "loss": 3.6109,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 8519680,
+      "C": 804017877811200,
+      "loss": 3.5455,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 9371648,
+      "C": 884419665592320,
+      "loss": 3.4962,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 10223616,
+      "C": 964821453373440,
+      "loss": 3.4565,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 10584064,
+      "C": 998837594357760,
+      "loss": 3.4441,
+      "source": "eval_curve"
+    },
+    {
       "run_id": "C1e16_S4",
       "model": "S4",
       "N": 3440640,
@@ -937,6 +1522,123 @@
       "source": "eval_curve"
     },
     {
+      "run_id": "C1e16_S8",
+      "model": "S8",
+      "N": 51773440,
+      "D_tokens": 2654208,
+      "C": 824504871813120,
+      "loss": 4.335,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e16_S8",
+      "model": "S8",
+      "N": 51773440,
+      "D_tokens": 5308416,
+      "C": 1649009743626240,
+      "loss": 3.7237,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e16_S8",
+      "model": "S8",
+      "N": 51773440,
+      "D_tokens": 7962624,
+      "C": 2473514615439360,
+      "loss": 3.4366,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e16_S8",
+      "model": "S8",
+      "N": 51773440,
+      "D_tokens": 10616832,
+      "C": 3298019487252480,
+      "loss": 3.2258,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e16_S8",
+      "model": "S8",
+      "N": 51773440,
+      "D_tokens": 13271040,
+      "C": 4122524359065600,
+      "loss": 3.0726,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e16_S8",
+      "model": "S8",
+      "N": 51773440,
+      "D_tokens": 15925248,
+      "C": 4947029230878720,
+      "loss": 2.9298,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e16_S8",
+      "model": "S8",
+      "N": 51773440,
+      "D_tokens": 18579456,
+      "C": 5771534102691840,
+      "loss": 2.8096,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e16_S8",
+      "model": "S8",
+      "N": 51773440,
+      "D_tokens": 21233664,
+      "C": 6596038974504960,
+      "loss": 2.7082,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e16_S8",
+      "model": "S8",
+      "N": 51773440,
+      "D_tokens": 23887872,
+      "C": 7420543846318080,
+      "loss": 2.6245,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e16_S8",
+      "model": "S8",
+      "N": 51773440,
+      "D_tokens": 26542080,
+      "C": 8245048718131200,
+      "loss": 2.5567,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e16_S8",
+      "model": "S8",
+      "N": 51773440,
+      "D_tokens": 29196288,
+      "C": 9069553589944320,
+      "loss": 2.5041,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e16_S8",
+      "model": "S8",
+      "N": 51773440,
+      "D_tokens": 31850496,
+      "C": 9894058461757440,
+      "loss": 2.4699,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C1e16_S8",
+      "model": "S8",
+      "N": 51773440,
+      "D_tokens": 32178176,
+      "C": 9995849186672640,
+      "loss": 2.467,
+      "source": "eval_curve"
+    },
+    {
       "run_id": "C3e14_S1",
       "model": "S1",
       "N": 458752,
@@ -1288,6 +1990,240 @@
       "source": "eval_curve"
     },
     {
+      "run_id": "C3e14_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 1179648,
+      "C": 24352464568320,
+      "loss": 5.007,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 2359296,
+      "C": 48704929136640,
+      "loss": 4.1582,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 3538944,
+      "C": 73057393704960,
+      "loss": 3.7369,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 4718592,
+      "C": 97409858273280,
+      "loss": 3.4652,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 5898240,
+      "C": 121762322841600,
+      "loss": 3.2541,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 7077888,
+      "C": 146114787409920,
+      "loss": 3.0989,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 8257536,
+      "C": 170467251978240,
+      "loss": 2.9754,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 9437184,
+      "C": 194819716546560,
+      "loss": 2.887,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 10616832,
+      "C": 219172181114880,
+      "loss": 2.8128,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 11796480,
+      "C": 243524645683200,
+      "loss": 2.764,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 12976128,
+      "C": 267877110251520,
+      "loss": 2.7258,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 14155776,
+      "C": 292229574819840,
+      "loss": 2.701,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S4",
+      "model": "S4",
+      "N": 3440640,
+      "D_tokens": 14516224,
+      "C": 299670605660160,
+      "loss": 2.6954,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 557056,
+      "C": 24532853194752,
+      "loss": 5.9144,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 1114112,
+      "C": 49065706389504,
+      "loss": 5.4939,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 1671168,
+      "C": 73598559584256,
+      "loss": 5.316,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 2228224,
+      "C": 98131412779008,
+      "loss": 4.988,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 2785280,
+      "C": 122664265973760,
+      "loss": 4.7693,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 3342336,
+      "C": 147197119168512,
+      "loss": 4.5516,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 3899392,
+      "C": 171729972363264,
+      "loss": 4.3733,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 4456448,
+      "C": 196262825558016,
+      "loss": 4.2234,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 5013504,
+      "C": 220795678752768,
+      "loss": 4.1169,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 5570560,
+      "C": 245328531947520,
+      "loss": 4.0405,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 6127616,
+      "C": 269861385142272,
+      "loss": 3.9896,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 6684672,
+      "C": 294394238337024,
+      "loss": 3.9517,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e14_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 6815744,
+      "C": 300166674382848,
+      "loss": 3.9445,
+      "source": "eval_curve"
+    },
+    {
       "run_id": "C3e15_S3",
       "model": "S3",
       "N": 1703936,
@@ -1519,6 +2455,357 @@
       "D_tokens": 145326080,
       "C": 3000088343347200,
       "loss": 1.7531,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 5668864,
+      "C": 249657858981888,
+      "loss": 2.9636,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 11337728,
+      "C": 499315717963776,
+      "loss": 2.5004,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 17006592,
+      "C": 748973576945664,
+      "loss": 2.2684,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 22675456,
+      "C": 998631435927552,
+      "loss": 2.1377,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 28344320,
+      "C": 1248289294909440,
+      "loss": 2.0462,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 34013184,
+      "C": 1497947153891328,
+      "loss": 1.9793,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 39682048,
+      "C": 1747605012873216,
+      "loss": 1.9215,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 45350912,
+      "C": 1997262871855104,
+      "loss": 1.8724,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 51019776,
+      "C": 2246920730836992,
+      "loss": 1.8344,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 56688640,
+      "C": 2496578589818880,
+      "loss": 1.8044,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 62357504,
+      "C": 2746236448800768,
+      "loss": 1.7837,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 68026368,
+      "C": 2995894307782656,
+      "loss": 1.7695,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S5",
+      "model": "S5",
+      "N": 7340032,
+      "D_tokens": 68124672,
+      "C": 3000223634817024,
+      "loss": 1.7698,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 2621440,
+      "C": 247390116249600,
+      "loss": 3.8609,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 5242880,
+      "C": 494780232499200,
+      "loss": 3.2199,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 7864320,
+      "C": 742170348748800,
+      "loss": 2.8643,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 10485760,
+      "C": 989560464998400,
+      "loss": 2.6435,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 13107200,
+      "C": 1236950581248000,
+      "loss": 2.4676,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 15728640,
+      "C": 1484340697497600,
+      "loss": 2.3436,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 18350080,
+      "C": 1731730813747200,
+      "loss": 2.2437,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 20971520,
+      "C": 1979120929996800,
+      "loss": 2.1614,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 23592960,
+      "C": 2226511046246400,
+      "loss": 2.1024,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 26214400,
+      "C": 2473901162496000,
+      "loss": 2.055,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 28835840,
+      "C": 2721291278745600,
+      "loss": 2.0189,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 31457280,
+      "C": 2968681394995200,
+      "loss": 1.9974,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S6",
+      "model": "S6",
+      "N": 15728640,
+      "D_tokens": 31784960,
+      "C": 2999605159526400,
+      "loss": 1.9965,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S7",
+      "model": "S7",
+      "N": 27262976,
+      "D_tokens": 1507328,
+      "C": 246565482528768,
+      "loss": 5.1811,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S7",
+      "model": "S7",
+      "N": 27262976,
+      "D_tokens": 3014656,
+      "C": 493130965057536,
+      "loss": 4.4087,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S7",
+      "model": "S7",
+      "N": 27262976,
+      "D_tokens": 4521984,
+      "C": 739696447586304,
+      "loss": 4.0006,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S7",
+      "model": "S7",
+      "N": 27262976,
+      "D_tokens": 6029312,
+      "C": 986261930115072,
+      "loss": 3.7452,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S7",
+      "model": "S7",
+      "N": 27262976,
+      "D_tokens": 7536640,
+      "C": 1232827412643840,
+      "loss": 3.5581,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S7",
+      "model": "S7",
+      "N": 27262976,
+      "D_tokens": 9043968,
+      "C": 1479392895172608,
+      "loss": 3.3766,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S7",
+      "model": "S7",
+      "N": 27262976,
+      "D_tokens": 10551296,
+      "C": 1725958377701376,
+      "loss": 3.2326,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S7",
+      "model": "S7",
+      "N": 27262976,
+      "D_tokens": 12058624,
+      "C": 1972523860230144,
+      "loss": 3.1176,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S7",
+      "model": "S7",
+      "N": 27262976,
+      "D_tokens": 13565952,
+      "C": 2219089342758912,
+      "loss": 3.0352,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S7",
+      "model": "S7",
+      "N": 27262976,
+      "D_tokens": 15073280,
+      "C": 2465654825287680,
+      "loss": 2.961,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S7",
+      "model": "S7",
+      "N": 27262976,
+      "D_tokens": 16580608,
+      "C": 2712220307816448,
+      "loss": 2.9112,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S7",
+      "model": "S7",
+      "N": 27262976,
+      "D_tokens": 18087936,
+      "C": 2958785790345216,
+      "loss": 2.8712,
+      "source": "eval_curve"
+    },
+    {
+      "run_id": "C3e15_S7",
+      "model": "S7",
+      "N": 27262976,
+      "D_tokens": 18350080,
+      "C": 3001666743828480,
+      "loss": 2.8664,
       "source": "eval_curve"
     },
     {
@@ -2316,7 +3603,7 @@
       "loss": 3.3007,
       "run_id": "C3e14_S1",
       "source": "eval_curve",
-      "n_candidates": 7
+      "n_candidates": 9
     },
     {
       "C_geometric_center": 42169650342858.23,
@@ -2326,7 +3613,7 @@
       "loss": 2.867,
       "run_id": "C3e14_S1",
       "source": "eval_curve",
-      "n_candidates": 15
+      "n_candidates": 17
     },
     {
       "C_geometric_center": 74989420933245.58,
@@ -2336,7 +3623,7 @@
       "loss": 2.5745,
       "run_id": "C3e14_S2",
       "source": "eval_curve",
-      "n_candidates": 33
+      "n_candidates": 42
     },
     {
       "C_geometric_center": 133352143216332.4,
@@ -2346,7 +3633,7 @@
       "loss": 2.3819,
       "run_id": "C3e14_S2",
       "source": "eval_curve",
-      "n_candidates": 20
+      "n_candidates": 31
     },
     {
       "C_geometric_center": 237137370566165.53,
@@ -2356,27 +3643,27 @@
       "loss": 2.2688,
       "run_id": "C3e14_S2",
       "source": "eval_curve",
-      "n_candidates": 29
+      "n_candidates": 49
     },
     {
       "C_geometric_center": 421696503428582.25,
-      "C_observed": 510551352410112,
+      "C_observed": 498491084242944,
       "N_opt_approx": 1703936,
-      "D_tokens": 49938432,
-      "loss": 2.1467,
-      "run_id": "A7_fixed150M_S3",
+      "D_tokens": 48758784,
+      "loss": 2.1345,
+      "run_id": "C1e15_S3",
       "source": "eval_curve",
-      "n_candidates": 14
+      "n_candidates": 32
     },
     {
       "C_geometric_center": 749894209332455.9,
       "C_observed": 998451047301120,
       "N_opt_approx": 3440640,
       "D_tokens": 48365568,
-      "loss": 2.0049,
-      "run_id": "C3e15_S4",
+      "loss": 1.9656,
+      "run_id": "C1e15_S4",
       "source": "eval_curve",
-      "n_candidates": 28
+      "n_candidates": 69
     },
     {
       "C_geometric_center": 1333521432163324.0,
@@ -2386,7 +3673,7 @@
       "loss": 1.8648,
       "run_id": "C3e15_S4",
       "source": "eval_curve",
-      "n_candidates": 24
+      "n_candidates": 35
     },
     {
       "C_geometric_center": 2371373705661655.5,
@@ -2396,7 +3683,7 @@
       "loss": 1.746,
       "run_id": "A7_fixed150M_S4",
       "source": "eval_curve",
-      "n_candidates": 26
+      "n_candidates": 45
     },
     {
       "C_geometric_center": 4216965034285822.5,
@@ -2406,7 +3693,7 @@
       "loss": 1.6602,
       "run_id": "A7_fixed150M_S5",
       "source": "eval_curve",
-      "n_candidates": 19
+      "n_candidates": 22
     },
     {
       "C_geometric_center": 7498942093324558.0,
@@ -2416,7 +3703,7 @@
       "loss": 1.5867,
       "run_id": "C1e16_S5",
       "source": "eval_curve",
-      "n_candidates": 28
+      "n_candidates": 35
     },
     {
       "C_geometric_center": 1.333521432163324e+16,

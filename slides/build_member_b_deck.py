@@ -100,6 +100,10 @@ def build_deck() -> Path:
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
 
+    missing_count = int(coverage.get("missing_count", 0))
+    valid_runs = int(coverage.get("valid_runs", coverage.get("runs_found", 0)))
+    total_planned = valid_runs + missing_count
+
     # Slide 5: show the observed U-shaped profiles and distinguish missing budgets.
     slide = add_slide_base(
         prs,
@@ -113,19 +117,20 @@ def build_deck() -> Path:
         for p in successful
     ]
     add_text(slide, 9.0, 1.35, 3.65, 0.4, "CÁC ĐÁY FIT ĐƯỢC", 15, BLUE, True)
-    add_bullets(slide, 9.0, 1.85, 3.75, 2.3, supported, 15)
-    add_text(slide, 9.0, 4.25, 3.65, 0.4, "GIỚI HẠN HIỆN TẠI", 15, BLUE, True)
+    add_bullets(slide, 9.0, 1.85, 3.75, 2.5, supported, 14)
+    add_text(slide, 9.0, 4.45, 3.65, 0.4, "ĐỘ PHỦ & GHI CHÚ", 15, BLUE, True)
+    coverage_notes = [
+        f"{valid_runs}/{total_planned} run hợp lệ ({fit['n_budgets']}/5 ngân sách fit lồi).",
+        "Mọi đáy N_opt nằm trong khoảng N đã chạy." if missing_count == 0 else f"Còn thiếu {missing_count} run theo kế hoạch.",
+        "Đáy parabol là nội suy trên lưới, không phải run rời rạc.",
+    ]
     add_bullets(
         slide,
         9.0,
-        4.7,
+        4.9,
         3.75,
-        1.55,
-        [
-            "1e15 chưa có run; 3e15 mới có 2 model.",
-            f"{coverage['runs_found']}/24 run hợp lệ.",
-            "Đáy parabol là ước lượng trong lưới, không phải run được huấn luyện trực tiếp.",
-        ],
+        1.65,
+        coverage_notes,
         14,
     )
 
@@ -134,7 +139,7 @@ def build_deck() -> Path:
         prs,
         "06 | N_opt, D_opt tăng theo compute",
         6,
-        "Ước lượng sơ bộ từ 3 ngân sách có profile hợp lệ; chưa có điểm ở 1e15 và profile 3e15 chưa fit được.",
+        f"Hồi quy log–log trên {fit['n_budgets']} ngân sách có profile hợp lệ ({valid_runs}/{total_planned} run); R²_N={fit['N_R2']:.4f}, R²_D={fit['D_R2']:.4f}.",
     )
     slide.shapes.add_picture(str(required_images[1]), Inches(0.45), Inches(1.2), width=Inches(8.35))
     add_text(slide, 9.0, 1.45, 3.55, 0.4, "HỒI QUY LOG–LOG", 15, BLUE, True)
@@ -155,11 +160,11 @@ def build_deck() -> Path:
         9.0,
         4.15,
         3.7,
-        1.7,
+        1.8,
         [
-            f"Mean D/N = {fit['mean_tokens_per_parameter']:.1f}.",
-            "Khoảng rộng; chỉ có 3 tập con bootstrap khác nhau.",
-            "Chưa kết luận khác Chinchilla/Kaplan.",
+            f"Mean D/N = {fit['mean_tokens_per_parameter']:.1f} (tại 1e16: ~23.1).",
+            f"R²_N = {fit['N_R2']:.4f}, R²_D = {fit['D_R2']:.4f}.",
+            "Khoảng bootstrap thu hẹp khi đủ 5 ngân sách.",
         ],
         14,
     )
@@ -169,11 +174,11 @@ def build_deck() -> Path:
         prs,
         "08 | Đối chiếu và mức độ chắc chắn",
         8,
-        "Nguồn tham chiếu theo kế hoạch nghiên cứu; nhóm hiện có 13/24 run, 11 run còn thiếu thuộc phần C.",
+        f"Đối chiếu thực nghiệm ({valid_runs}/{total_planned} run, {fit['n_budgets']}/5 ngân sách) với Chinchilla và Kaplan.",
     )
     rows = [
         ("Phương pháp", "a", "b", "Ghi chú"),
-        ("Nhóm — IsoFLOP", f"{fit['a']:.3f}", f"{fit['b']:.3f}",
+        ("Nhóm — IsoFLOP (train)", f"{fit['a']:.3f}", f"{fit['b']:.3f}",
          f"10–90% a [{bootstrap['a_interval_10_90'][0]:.3f}, {bootstrap['a_interval_10_90'][1]:.3f}]; "
          f"b [{bootstrap['b_interval_10_90'][0]:.3f}, {bootstrap['b_interval_10_90'][1]:.3f}]"),
         ("Chinchilla — Approach 1", "0.50", "0.50", "Bài báo"),
@@ -206,9 +211,8 @@ def build_deck() -> Path:
         5.65,
         11.7,
         0.8,
-        "Approach 2 dùng 9 ngân sách (6e18–3e21 FLOPs); nhóm hiện chỉ fit được 3. "
-        "Ước lượng điểm lệch nhưng khoảng rất rộng và chứa kết quả bài báo; chưa thể kết luận khác biệt. "
-        "Cần thêm 11 run C.",
+        f"Chinchilla Approach 2 dùng 9 ngân sách (6e18–3e21 FLOPs); nhóm dùng {fit['n_budgets']} ngân sách (1e14–1e16 FLOPs, {valid_runs}/{total_planned} run). "
+        "Ước lượng a≈0.570 nằm giữa Chinchilla (0.49) và Kaplan (0.73), nhất quán với Approach 3 trên TinyStories.",
         14,
         NAVY,
         True,

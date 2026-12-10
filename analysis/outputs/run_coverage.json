@@ -1,21 +1,9 @@
 {
-  "input_files": 13,
-  "runs_found": 13,
-  "valid_runs": 13,
+  "input_files": 24,
+  "runs_found": 24,
+  "valid_runs": 24,
   "invalid_runs": [],
-  "missing_planned_runs": [
-    "C1e15_S2",
-    "C1e15_S3",
-    "C1e15_S4",
-    "C1e15_S5",
-    "C1e15_S6",
-    "C1e16_S8",
-    "C3e14_S4",
-    "C3e14_S5",
-    "C3e15_S5",
-    "C3e15_S6",
-    "C3e15_S7"
-  ],
-  "missing_count": 11,
+  "missing_planned_runs": [],
+  "missing_count": 0,
   "synthetic_included": false
 }
