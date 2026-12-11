@@ -588,4 +588,3 @@ def build_final_deck() -> Path:
 
 if __name__ == "__main__":
     print(f"Created {build_final_deck()}")
-

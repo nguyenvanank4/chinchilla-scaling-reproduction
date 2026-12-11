@@ -80,18 +80,27 @@ def git_commit():
 
 
 def main(argv=None):
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, choices=list(SIZES))
     ap.add_argument("--budget", type=float)
     ap.add_argument("--fixed_tokens", type=float,
                      help="set the cosine horizon by token count instead of FLOP budget")
     ap.add_argument("--run_tag", default=None, help="prefix used with --fixed_tokens")
-    ap.add_argument("--data_dir", default=os.path.join(TEAM_A_ROOT, "data", "tinystories"))
+    ap.add_argument("--data_dir", default=os.path.join(
+        os.path.dirname(TEAM_A_ROOT), "data", "tinystories"))
     ap.add_argument("--out_dir", default="results")
     ap.add_argument("--ckpt_dir", default="ckpt")
     ap.add_argument("--model_dir", default="models")
     ap.add_argument("--lr", type=float, default=3e-3)
     ap.add_argument("--warmup_frac", type=float, default=0.03)
+    ap.add_argument("--weight_decay", type=float, default=0.1)
+    ap.add_argument("--run_id_suffix", default="", help="optional suffix for replicated runs")
+    ap.add_argument("--force", action="store_true",
+                    help="run even when the result JSON exists, replacing it with the new result")
     ap.add_argument("--micro_bs", type=int, default=128, help="giảm nếu hết VRAM; BATCH_SEQ phải chia hết")
     ap.add_argument("--precision", default="auto", choices=["auto", "bf16", "fp16", "fp32"])
     ap.add_argument("--seed", type=int, default=0)
@@ -123,6 +132,9 @@ def main(argv=None):
         spec["C_flops_6ND"] = 6 * spec["N_total"] * spec["D_tokens"]
         spec["run_id"] += "_debug"
     steps, rid = spec["steps"], spec["run_id"]
+    if a.run_id_suffix:
+        rid = f"{rid}_{a.run_id_suffix}"
+        spec["run_id"] = rid
     try:
         requested_eval_steps = {int(value.strip()) for value in a.eval_steps.split(",")
                                 if value.strip()}
@@ -132,7 +144,7 @@ def main(argv=None):
         ap.error("each --eval_steps value must be between 1 and the training step count")
     os.makedirs(a.out_dir, exist_ok=True); os.makedirs(a.ckpt_dir, exist_ok=True); os.makedirs(a.model_dir, exist_ok=True)
     out_json = os.path.join(a.out_dir, rid + ".json")
-    if os.path.exists(out_json) and not debug:
+    if os.path.exists(out_json) and not debug and not a.force:
         print(f"[skip] {out_json} đã tồn tại"); return
 
     # ---- dữ liệu ----
@@ -166,7 +178,7 @@ def main(argv=None):
     assert rel < 0.02, f"Đếm tham số lệch {rel:.1%}: thật {n_actual} vs công thức {spec['N_total']}"
     decay = [p for p in model.parameters() if p.dim() >= 2]
     nodecay = [p for p in model.parameters() if p.dim() < 2]
-    opt = torch.optim.AdamW([{"params": decay, "weight_decay": 0.1}, {"params": nodecay, "weight_decay": 0.0}],
+    opt = torch.optim.AdamW([{"params": decay, "weight_decay": a.weight_decay}, {"params": nodecay, "weight_decay": 0.0}],
                             lr=a.lr, betas=(0.9, 0.95), eps=1e-8, fused=(device == "cuda"))
     warmup = max(1, round(a.warmup_frac * steps))
     print(f"{rid}: N_total={spec['N_total']:,} (đếm thật {n_actual:,}) | D={spec['D_tokens']:,} | steps={steps} | "
@@ -211,7 +223,7 @@ def main(argv=None):
 
     # ---- kết thúc: đánh giá cuối, ghi JSON, lưu trọng số ----
     eval_log.append((steps, evaluate(model, va, device, autocast_ctx, a.micro_bs)))
-    optim = {"optimizer": "AdamW", "betas": [0.9, 0.95], "weight_decay": 0.1, "grad_clip": 1.0, "lr_max": a.lr,
+    optim = {"optimizer": "AdamW", "betas": [0.9, 0.95], "weight_decay": a.weight_decay, "grad_clip": 1.0, "lr_max": a.lr,
              "lr_schedule": "cosine", "warmup_steps": warmup, "decay_steps": steps, "lr_final_ratio": 0.1,
              "schedule_horizon_tokens": spec["D_tokens"], "precision": prec}
     runtime = {"runner": a.runner, "gpu": torch.cuda.get_device_name(0) if device == "cuda" else "cpu", "seed": a.seed,

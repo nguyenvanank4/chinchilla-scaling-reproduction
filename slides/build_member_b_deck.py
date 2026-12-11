@@ -129,8 +129,12 @@ def build_deck() -> Path:
         9.0,
         4.9,
         3.75,
-        1.65,
-        coverage_notes,
+        1.55,
+        [
+            "Cả 5 ngân sách đều có 4–5 model để fit.",
+            f"{coverage['valid_runs']}/24 log hợp lệ.",
+            "Đáy parabol là ước lượng trong lưới, không phải run được huấn luyện trực tiếp.",
+        ],
         14,
     )
 
@@ -139,7 +143,7 @@ def build_deck() -> Path:
         prs,
         "06 | N_opt, D_opt tăng theo compute",
         6,
-        f"Hồi quy log–log trên {fit['n_budgets']} ngân sách có profile hợp lệ ({valid_runs}/{total_planned} run); R²_N={fit['N_R2']:.4f}, R²_D={fit['D_R2']:.4f}.",
+        "Hồi quy dùng đủ 5 ngân sách từ 1e14 đến 1e16 FLOPs; bootstrap theo ngân sách, không phải lặp run độc lập.",
     )
     slide.shapes.add_picture(str(required_images[1]), Inches(0.45), Inches(1.2), width=Inches(8.35))
     add_text(slide, 9.0, 1.45, 3.55, 0.4, "HỒI QUY LOG–LOG", 15, BLUE, True)
@@ -162,9 +166,9 @@ def build_deck() -> Path:
         3.7,
         1.8,
         [
-            f"Mean D/N = {fit['mean_tokens_per_parameter']:.1f} (tại 1e16: ~23.1).",
-            f"R²_N = {fit['N_R2']:.4f}, R²_D = {fit['D_R2']:.4f}.",
-            "Khoảng bootstrap thu hẹp khi đủ 5 ngân sách.",
+            f"Mean D/N = {fit['mean_tokens_per_parameter']:.1f}.",
+            "Bootstrap 80% chỉ có 5 tập con ngân sách khác nhau.",
+            "Kết quả mô tả; cần thận trọng khi so với bài báo.",
         ],
         14,
     )
@@ -174,7 +178,7 @@ def build_deck() -> Path:
         prs,
         "08 | Đối chiếu và mức độ chắc chắn",
         8,
-        f"Đối chiếu thực nghiệm ({valid_runs}/{total_planned} run, {fit['n_budgets']}/5 ngân sách) với Chinchilla và Kaplan.",
+        f"Nguồn tham chiếu theo kế hoạch nghiên cứu; {coverage['valid_runs']}/24 run hợp lệ trên đủ 5 ngân sách.",
     )
     rows = [
         ("Phương pháp", "a", "b", "Ghi chú"),
@@ -211,8 +215,8 @@ def build_deck() -> Path:
         5.65,
         11.7,
         0.8,
-        f"Chinchilla Approach 2 dùng 9 ngân sách (6e18–3e21 FLOPs); nhóm dùng {fit['n_budgets']} ngân sách (1e14–1e16 FLOPs, {valid_runs}/{total_planned} run). "
-        "Ước lượng a≈0.570 nằm giữa Chinchilla (0.49) và Kaplan (0.73), nhất quán với Approach 3 trên TinyStories.",
+        "Approach 2 dùng 9 ngân sách lớn hơn nhiều (6e18–3e21 FLOPs); nhóm có 5 ngân sách ở quy mô nhỏ. "
+        "Bootstrap theo minima ngân sách không phải biến thiên giữa các lần huấn luyện; không suy rộng kết quả thành mâu thuẫn với bài báo.",
         14,
         NAVY,
         True,

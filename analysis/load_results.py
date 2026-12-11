@@ -12,7 +12,8 @@ from common import EXPECTED_RUNS, ROOT, json_safe, load_runs, result_paths
 
 FIELDS = [
     "run_id", "source", "status", "synthetic", "model", "N_total", "N_nonembed",
-    "C_target", "C_flops_6ND", "D_tokens", "train_loss", "eval_loss", "valid",
+    "C_target", "C_flops_6ND", "C_flops_appendix_f", "appendix_f_over_6ND",
+    "D_tokens", "train_loss", "eval_loss", "valid",
     "validation_errors",
 ]
 

@@ -24,6 +24,7 @@ EXPECTED_RUNS = {
     for budget, models in PLAN.items()
     for model in models
 }
+NON_RUN_PREFIXES = ("L0_", "approach3_", "comparison_")
 
 
 def _read_json(path: Path) -> Any:
@@ -75,6 +76,8 @@ def normalize_run(run: dict[str, Any], source: str) -> dict[str, Any]:
         "N": float(n) if n is not None else None,
         "C_target": float(compute.get("C_target", run.get("C_target", 0))),
         "C_flops_6ND": float(compute.get("C_flops_6ND", 0)),
+        "C_flops_appendix_f": float(compute.get("C_flops_appendix_f", 0)),
+        "appendix_f_over_6ND": float(compute.get("appendix_f_over_6ND", 0)),
         "D_tokens": float(compute.get("D_tokens", run.get("D_tokens", 0))),
         "train_loss": train_loss,
         "eval_loss": eval_loss,
@@ -118,19 +121,18 @@ def load_runs(paths: list[Path], include_synthetic: bool = False) -> list[dict[s
     return rows
 
 
-NON_RUN_PREFIXES = ("L0_", "approach3_", "comparison_")
-
-
 def result_paths(input_path: Path, pattern: str = "*.json") -> list[Path]:
     if input_path.is_file():
         return [input_path]
     if not input_path.is_dir():
         raise FileNotFoundError(f"input path does not exist: {input_path}")
-    return [
+    return sorted(
         path
-        for path in sorted(input_path.glob(pattern))
-        if not path.name.startswith(NON_RUN_PREFIXES)
-    ]
+        for path in input_path.glob(pattern)
+        if path.is_file()
+        and path.name.startswith("C")
+        and not path.name.startswith(NON_RUN_PREFIXES)
+    )
 
 
 def json_safe(value: Any) -> Any:

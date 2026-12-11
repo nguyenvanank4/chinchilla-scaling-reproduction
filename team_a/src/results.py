@@ -2,6 +2,7 @@
 import numpy as np
 from config import VOCAB, CTX, BATCH_TOKENS
 from schedule import smooth
+from flops import appendix_f_forward_flops_per_sequence
 
 
 def curves(step_losses, steps):
@@ -19,6 +20,11 @@ def curves(step_losses, steps):
 def build_result(spec, optim, runtime, step_losses, eval_log, n_actual, n_train_tokens, status="completed"):
     sm = smooth(step_losses, 10)
     steps = spec["steps"]
+    terms = appendix_f_forward_flops_per_sequence(
+        d_model=spec["d"], n_layers=spec["L"], n_heads=spec["H"],
+        seq_len=CTX, vocab_size=VOCAB, ffw_size=4 * spec["d"])
+    detailed_training_flops = 3 * terms["forward"] / CTX * spec["D_tokens"]
+    c_6nd = spec["C_flops_6ND"]
     return {
         "schema_version": "1.0", "run_id": spec["run_id"], "status": status, "synthetic": False,
         "model": {"name": spec["name"], "d_model": spec["d"], "n_layers": spec["L"], "n_heads": spec["H"],
@@ -28,6 +34,8 @@ def build_result(spec, optim, runtime, step_losses, eval_log, n_actual, n_train_
         "data": {"dataset": "TinyStories", "tokenizer": "BPE-4096",
                  "epochs": round(spec["D_tokens"] / n_train_tokens, 4)},
         "compute": {"C_target": spec["C_target"], "C_flops_6ND": spec["C_flops_6ND"],
+                    "C_flops_appendix_f": detailed_training_flops,
+                    "appendix_f_over_6ND": detailed_training_flops / c_6nd,
                     "D_tokens": spec["D_tokens"], "steps": steps, "batch_tokens": BATCH_TOKENS,
                     "flops_formula": "6*N_total*D_tokens"},
         "optim": optim,

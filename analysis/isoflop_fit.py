@@ -13,7 +13,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from common import ROOT, json_safe, load_runs, result_paths
+try:
+    from analysis.common import ROOT, json_safe, load_runs, result_paths
+except ImportError:  # Running the file directly from the analysis directory.
+    from common import ROOT, json_safe, load_runs, result_paths
 
 
 def fit_profiles(
@@ -118,9 +121,17 @@ def main() -> None:
     parser.add_argument("--parameter-count", choices=("total", "nonembed"), default="total")
     parser.add_argument("--include-synthetic", action="store_true")
     parser.add_argument("--tag", default="", help="Optional output suffix, e.g. synthetic or real")
+    parser.add_argument("--compute-accounting", choices=("6nd", "appendix-f"), default="6nd",
+                        help="budget field used to group profiles")
     args = parser.parse_args()
 
     rows = load_runs(result_paths(args.input), include_synthetic=args.include_synthetic)
+    if args.compute_accounting == "appendix-f":
+        rows = [
+            {**row, "C_target": row["C_flops_appendix_f"]}
+            if row.get("C_flops_appendix_f") else row
+            for row in rows
+        ]
     loss_field = "eval_loss" if args.loss == "eval" else "train_loss"
     parameter_field = "N_total" if args.parameter_count == "total" else "N_nonembed"
     profiles, grouped = fit_profiles(rows, loss_field, parameter_field)

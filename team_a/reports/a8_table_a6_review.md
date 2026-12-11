@@ -23,3 +23,17 @@ The four tasks where the displayed Chinchilla score is lower are `college_mathem
 4. **No uncertainty estimate:** The task table reports point accuracies only. The paper's model card notes that Chinchilla was not trained multiple times, so the task-level comparison has no run-to-run variance estimate.
 
 **Reproduction note:** For a machine-readable check, `team_a/src/a8_review.py` accepts CSV columns `task,chinchilla,gopher` and reports the means and up/down/tie counts. The source table is intentionally not copied into this repository; the summary above is derived from its displayed values.
+
+## Additional cross-checks against the paper
+
+These are separate text/table discrepancies noted during the A8 review. They are reported as printed; the source does not provide enough information to reconcile them.
+
+| Location | Narrative value | Table value | Assessment |
+|---|---:|---:|---|
+| Abstract vs. Table 6 (MMLU) | 67.5% average accuracy; “greater than a 7% improvement” over Gopher | Table 6: 67.6% and +7.6% | The 0.1 percentage-point difference may reflect rounding or aggregation; the paper does not explain it. The “greater than 7%” statement is directionally consistent with +7.6%, but should not be conflated with the +7.03-point mean recomputed from Table A6's displayed task rows above. |
+| Section 3.4 vs. Table 3 (175B model compute) | `4.41e24` FLOPs | `3.85e24` FLOPs | A 14.5% difference relative to the table value; this is too large to attribute to ordinary rounding, and no reconciliation is given. |
+| Table 1 vs. Table A5 (Jurassic-1 size) | Table 1: 178B parameters | Table A5: 170B parameters | The paper gives two different parameter counts for Jurassic-1; no model/version distinction is stated alongside the values. |
+
+The MMLU statements refer to different presentations/aggregations in the paper. In particular, Table A6's 57 displayed task rows reproduce a 67.64% Chinchilla mean and a +7.03 percentage-point gap, as summarized above; this does not establish which aggregation produced the abstract and Table 6 figures.
+
+**References:** Hoffmann et al. (2022), abstract and Table 6; Section 3.4 and Table 3; Table 1 and Table A5, [arXiv:2203.15556v1](https://arxiv.org/abs/2203.15556v1).

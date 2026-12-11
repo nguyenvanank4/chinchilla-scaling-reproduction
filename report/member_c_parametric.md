@@ -81,7 +81,7 @@ Khi kiểm thử `fit_parametric.py --test-synthetic` trên lưới 24 điểm t
 Trên toàn bộ **24/24 run thật** (`loss_type=eval`, `param_type=total`), mô hình khớp đạt `Huber loss = 8.856e-04`, `RMSE = 0.2147`, `MAE = 0.0991`, `R² = 0.9153` với các tham số:
 - $E = 1.2815$, $A = 926.96$, $B = 2241983.42$, $\alpha = 0.5303$, $\beta = 0.8810$
 - Suy ra theo Eq. 4: $a = 0.6242$, $b = 0.3758$, $G = 0.002795$ (với `loss_type=train`: $E = 1.2730, A = 1510.76, B = 1553651.34, \alpha = 0.5702, \beta = 0.8562 \Rightarrow a = 0.6002, b = 0.3998$).
-- Biểu đồ đường đồng mức và đường biên hiệu quả được xuất tại [fig_approach3_contour.png](file:///d:/Last%20year/hk1/HTTM/DuanCK/chinchilla-scaling-reproduction/figures/fig_approach3_contour.png).
+- Biểu đồ đường đồng mức và đường biên hiệu quả được xuất tại [fig_approach3_contour.png](../figures/fig_approach3_contour.png).
 
 #### 3.3.3. Kiểm định ngoại suy $C < 10^{16} \rightarrow C = 10^{16}$ (C6)
 
@@ -103,8 +103,8 @@ Khi chỉ huấn luyện bộ khớp trên **19 run** có $C < 10^{16}$ (phủ �
 | Paper Eq. 10 (Hoffmann et al., 2022) | 0.4516 | 0.5484 | 2.829× / 3.535× | 10,069,598 | 16.44 |
 | Paper Approach 3 (Table A3) | 0.4600 | 0.5400 | 2.884× / 3.467× | — | — |
 | Kaplan et al. (2020) | 0.7300 | 0.2700 | 5.370× / 1.862× | — | — |
-| Approach 2 — IsoFLOP (`eval`, 24 run) | 0.5707 | 0.4293 | 3.722× / 2.687× | 8,453,853 | 23.32 |
-| Approach 2 — IsoFLOP (`train`, 24 run) | 0.5700 | 0.4300 | 3.715× / 2.692× | 8,497,108 | 23.08 |
+| Approach 2 — IsoFLOP (`eval`) | 0.5707 | 0.4293 | 3.722× / 2.687× | 8,453,853 | 23.32 |
+| Approach 2 — IsoFLOP (`train`) | 0.5700 | 0.4300 | 3.715× / 2.692× | 8,497,108 | 23.08 |
 | Approach 3 — Parametric (`eval`, `total`) | 0.6242 | 0.3758 | 4.210× / 2.376× | 8,880,085 | 21.14 |
 | Approach 3 — Parametric (`train`, `total`) | 0.6002 | 0.3998 | 3.983× / 2.511× | 7,965,335 | 26.27 |
 
@@ -129,8 +129,7 @@ Khi chỉ huấn luyện bộ khớp trên **19 run** có $C < 10^{16}$ (phủ �
 
 1. **Bước nhảy vọt về độ ổn định ngoại suy khi đủ 24/24 run (C6):** Khi bổ sung đầy đủ cụm $C = 10^{15}$ (5 run) và hoàn thiện $C = 3\times 10^{15}$ (5 run), sai số ngoại suy phân bổ tối ưu tại $C = 10^{16}$ giảm mạnh từ `+34.59%` xuống còn **$-3.13\%$** cho $N_{\text{opt}}$ và **$+3.23\%$** cho $D_{\text{opt}}$, đồng thời loss tối ưu chỉ lệch `+2.01%`. Điều này cho thấy các ngân sách trung gian đóng vai trò then chốt giúp tách bạch độ cong của hai thành phần $A/N^\alpha$ và $B/D^\beta$.
 2. **Ảnh hưởng của vùng thiếu dữ liệu cực đoan (`S8` / Mini-Gopher) lên $R^2$:** Với 24/24 run, giá trị $R^2 = 0.9153$ ($\text{RMSE} = 0.2147$) thấp hơn mức $0.9976$ ở tập 13 run trước đó chủ yếu do xuất hiện các cấu hình bị *under-trained* rất nặng ở rìa phải (như `C1e16_S8` với $0.62$ token/tham số, loss `2.4670`; `C3e15_S7` và `C1e15_S6` có ít bước tối ưu). Hàm Huber ($\delta = 10^{-3}$) đã chủ động giảm trọng số của các ngoại lệ này để giữ bề mặt khớp cực kỳ chính xác quanh thung lũng tối ưu (sai số ở `C1e16_S4`–`S7` chỉ từ `0.05%` đến `0.26%` trên full fit).
-3. **Vị trí của nghiệm thực nghiệm giữa Chinchilla và Kaplan:** Trên TinyStories (`vocab=4096`), Approach 3 cho $a = 0.6242$ (`eval`) và $a = 0.6002$ (`train`), nhất quán chặt chẽ với Approach 2 IsoFLOP trên đủ 24/24 run ($a = 0.5700$–$0.5707$, khoảng bootstrap 10–90% `[0.5539, 0.6150]`) và nằm giữa Chinchilla ($0.46$–$0.49$) với Kaplan ($0.73$). Đáng chú ý, tại $C = 10^{16}$ FLOPs, cả hai phương pháp thực nghiệm đều hội tụ rất gần quy tắc kinh nghiệm của Chinchilla: Approach 3 (`eval`) đề xuất $N_{\text{opt}} \approx 8.88\text{M}$ với tỉ lệ **$D/N \approx 21.14$** tokens/parameter (so với `23.08`–`23.32` của IsoFLOP).
-4. **Lý giải sự dịch chuyển khi loại bỏ Embedding (`total` vs. `nonembed` — Mức L3):** Ở lưới mô hình cỡ nhỏ $S1$–$S8$, ma trận embedding dùng chung ($4096 \times d$) chiếm tỷ trọng rất lớn ở các mô hình nhỏ (`57.1%` tổng tham số ở `S1` $458\text{K}$ và `47.1%` ở `S2` $836\text{K}$), nhưng giảm nhanh chỉ còn `5.1%` ở `S8` ($51.77\text{M}$). Do đó, khi chuyển sang `nonembed`, biến $N_{\text{nonembed}}$ trải rộng hơn gấp đôi về tỉ số (`250×` từ `S1` đến `S8` thay vì `112.9×` ở `N_total`), khiến hệ số suy giảm theo kích thước $\alpha$ giảm mạnh từ `0.5303` xuống **`0.3653`** (`eval`, rất gần giá trị `0.34` của Chinchilla!), trong khi $\beta \approx 0.8786$ giữ nguyên vì số token $D$ không đổi. Hệ quả toán học theo Eq. 4 là $a = \beta / (\alpha + \beta)$ tăng từ `0.6242` lên `0.7063` (`eval`) và từ `0.6002` lên `0.6838` (`train`), khớp gần như tuyệt đối với IsoFLOP `nonembed` (`0.6829`–`0.6837`). Điều này cho thấy phần chênh lệch $a > 0.50$ trên TinyStories đến từ **hai cơ chế tách biệt**: (i) số mũ dữ liệu $\beta \approx 0.86$–$0.88$ cao hơn đáng kể so với MassiveText (`0.28`) do độ phức tạp từ vựng hạn chế của TinyStories (`vocab=4096`), và (ii) chi phí cố định của embedding ở quy mô sub-million parameter làm nén dải biến thiên của $N_{\text{total}}$.
+3. **Vị trí của nghiệm thực nghiệm giữa Chinchilla và Kaplan:** Trên TinyStories (`vocab=4096`), Approach 3 cho $a = 0.6242$ (`eval`) và $a = 0.6002$ (`train`), nhất quán với Approach 2 IsoFLOP ($a \approx 0.570$–$0.571$) và nằm giữa Chinchilla ($0.46$) với Kaplan ($0.73$). Sự dịch chuyển $a > 0.50$ phản ánh đặc thù mô hình cỡ nhỏ (`N_total` chứa tỉ trọng embedding lớn) và entropy thấp của TinyStories ($E \approx 1.28$, $\beta \approx 0.88$). Đáng chú ý, tại $C = 10^{16}$ FLOPs, cả hai phương pháp thực nghiệm đều hội tụ gần quy tắc kinh nghiệm của Chinchilla: Approach 3 (`eval`) đề xuất $N_{\text{opt}} \approx 8.88\text{M}$ với tỉ lệ **$D/N \approx 21.14$** tokens/parameter (so với `23.08`–`23.32` của IsoFLOP).
 
 ---
 
@@ -138,7 +137,7 @@ Khi chỉ huấn luyện bộ khớp trên **19 run** có $C < 10^{16}$ (phủ �
 
 Mảng C đã hoàn thiện toàn bộ quy trình lý thuyết và thực nghiệm trên đủ **24/24 run** cho **Approach 3**:
 - Tái lập chính xác L0 từ Hoffmann et al. (2022) và khôi phục tham số trên dữ liệu tổng hợp với sai số $< 0.15\%$.
-- Khớp bề mặt tổn thất $\hat{L}(N, D)$ trên toàn bộ 24/24 run thực nghiệm (`E=1.2815, A=926.96, B=2241983.42, alpha=0.5303, beta=0.8810`, suy ra `a=0.6242, b=0.3758`, `R²=0.9153`), xuất biểu đồ contour 300 DPI [fig_approach3_contour.png](file:///d:/Last%20year/hk1/HTTM/DuanCK/chinchilla-scaling-reproduction/figures/fig_approach3_contour.png).
+- Khớp bề mặt tổn thất $\hat{L}(N, D)$ trên toàn bộ 24/24 run thực nghiệm (`E=1.2815, A=926.96, B=2241983.42, alpha=0.5303, beta=0.8810`, suy ra `a=0.6242, b=0.3758`, `R²=0.9153`), xuất biểu đồ contour 300 DPI [fig_approach3_contour.png](../figures/fig_approach3_contour.png).
 - Kiểm định ngoại suy C6 ($C < 10^{16} \rightarrow C = 10^{16}$) đạt sai số phân bổ tối ưu chỉ **$-3.13\%$** ($N_{\text{opt}}$) và **$+3.23\%$** ($D_{\text{opt}}$); hoàn thiện bảng đối chiếu 3 nguồn C7, hàm calculator `predict_optimal_allocation(C_flops)` và vượt qua 12/12 unit test trong `analysis/test_parametric.py`.
 
 ---
