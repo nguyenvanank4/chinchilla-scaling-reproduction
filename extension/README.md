@@ -6,8 +6,7 @@ model and does not substitute a checkpoint from another compute budget.
 
 ## Repository discovery
 
-- There is no `extension/REPO_MAP.md`, `extension/generate.py`, or prior
-  `extension/predictions.md`; the dashboard reuses
+- There is no `extension/REPO_MAP.md` or `extension/generate.py`; the dashboard reuses
   `team_a/src/model.py::GPT`, `team_a/src/config.py`, and the BPE tokenizer at
   `data/tinystories/tokenizer.json`.
 - Run metrics come from completed JSON/checkpoint pairs with matching names in
@@ -30,7 +29,7 @@ $env:CUDA_VISIBLE_DEVICES = ""
 if (-not (Test-Path extension/cache/eval_200.json)) {
     python extension/dashboard_logic.py --build-cache
 }
-python -m streamlit run extension/dashboard.py
+python -m streamlit run extension/dashboard.py --server.headless true
 ```
 
 The dashboard uses Streamlit fragments for the step-by-step play control and
@@ -49,7 +48,30 @@ The generation button starts at 120 new tokens and automatically tries shorter
 lengths (80, 60, 40, then 20) if the three-model CPU generation takes 20 seconds
 or longer. With the models already loaded, the measured first generation in
 this environment took 2.12 seconds at 120 tokens, so 120 remains the current
-limit.
+limit. No checkpoint was retrained; the dashboard uses the existing 1e15
+checkpoints.
+
+The main tab also keeps the optional evidence panels closed by default:
+
+- **6A:** measured IsoFLOP runs and fitted optima across every available
+  `status=ok` budget.
+- **6B:** paired per-story D2 differences, deterministic bootstrap intervals,
+  and sign tests on the same holdout examples.
+- **6C:** a per-run compute ledger. `C_flops_6ND` is close to the target, but
+  the recorded Appendix F values are materially higher; use the ledger rather
+  than describing both compute definitions as identical.
+- **6D:** IsoFLOP, parametric-fit, and paper estimates. The measured estimates
+  vary by method; Approach 3 non-embedding rows with only `a`/`b` are not
+  plotted as `N_opt`.
+- **6E:** train-loss curves for the selected roles where the result JSON has
+  them.
+- **6F:** a prompt-seeded A/B/C guess, anonymous generated continuations, a
+  reveal control, and a saved-generation fallback.
+
+If checkpoints are absent, do not train or borrow a checkpoint from another
+budget. The dashboard can still present result-backed tables and plots; model
+generation and the three-model quiz require the corresponding local
+checkpoints. CUDA is not required for the data views or CPU generation.
 
 ## Chi tiết
 
@@ -80,7 +102,10 @@ signatures include file sizes and modification times.
 Run tests from the repository root:
 
 ```powershell
-python -m pytest tests/test_dashboard_logic.py -q
+$env:CUDA_VISIBLE_DEVICES = ""
+python -m pytest tests -q
+python -m unittest analysis.test_analysis analysis.test_parametric analysis.test_integration
+python extension/check_demo_data.py
 ```
 
 ## What the roles mean
@@ -95,9 +120,11 @@ size” when the available grid does not support that description.
 The default budget prefers the largest eligible budget with all three roles;
 when none has all three, it uses the largest budget with at least two roles.
 Roles still require a real checkpoint and a matching completed result at that
-exact budget. At present, `1e16` is the largest eligible budget and has the
-near-optimal and undersized roles; the oversized role has run logs in its
-target range but no corresponding checkpoint file.
+exact budget. The first tab is fixed to `1e15`; the budget selector in the
+legacy **Chi tiết** views remains dynamic and can select other eligible
+budgets. At present, `1e16` is the largest eligible budget in those legacy
+views and has the near-optimal and undersized roles; the oversized role has run
+logs in its target range but no corresponding checkpoint file.
 
 The seed selector only offers seeds with at least two available roles at that
 budget. Card validation losses are reported across all available checkpoint
@@ -111,8 +138,8 @@ identical to the paper's recommendation. The generated-story comparison is an
 illustration. Use validation and held-out continuation losses for quantitative
 claims.
 
-See [`predictions.md`](./predictions.md) for the measured repository snapshot
-and the prompts selected by the largest/smallest per-story loss gaps.
+See [`predictions.md`](./predictions.md) for the current measured snapshot of
+the 1e15 roles, D2 comparisons, and extended evidence.
 
 Runs with fewer than **500 optimizer steps** are labeled as having learned
 very few steps. This is a presentation threshold, not a statistical test or a

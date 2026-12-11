@@ -1,113 +1,87 @@
-# Dashboard data snapshot
+# Dashboard measured snapshot
 
-Generated from the checked-in repository data and checkpoint files using
-`extension/dashboard_logic.py`. No new training run was required for these
-measurements.
+This snapshot reflects the current repository result JSON and fit files. The
+dashboard reads those files at runtime; these notes are a reference, not values
+to hardcode into the UI. No model was retrained.
 
-## Available same-budget roles
+## Main tab: C = 1e15
 
-The requested default `C=1e15` cannot be used: there is no completed checkpoint
-and matching result JSON for at least two roles at that exact budget. The
-dashboard consequently omits it rather than borrowing a model from another
-budget.
+`pick_roles(1e15, seed=0)` selects the following available checkpoints:
 
-Role matching uses the fitted validation-loss IsoFLOP optimum. A checkpoint is
-called near-optimal, oversized, or undersized only if it lies within a factor
-of two of `N_opt`, `4*N_opt`, or `N_opt/4`, respectively.
+| Role | Run | N parameters | D tokens | Validation loss |
+|---|---|---:|---:|---:|
+| Undersized | `C1e15_S2` | 835,584 | 199,458,816 | 2.0786 |
+| Near optimum | `C1e15_S3` | 1,703,936 | 97,812,480 | 1.9687 |
+| Oversized | `C1e15_S5` | 7,340,032 | 22,708,224 | 2.2141 |
 
-| Budget | IsoFLOP `N_opt` | Available role | Run | N parameters | D tokens | D/N | Measured run validation loss |
-|---:|---:|---|---|---:|---:|---:|---:|
-| `1e14` | 656,038 | Near optimum | `C1e14_S2` | 835,584 | 19,955,712 | 23.88 | 2.77165 ± 0.00007 (`n=2` seeds: 0,17) |
-| `1e14` | 656,038 | Oversized | `C1e14_S4` | 3,440,640 | 4,849,664 | 1.41 | 4.4829 (`n=1`, seed 0) |
-| `1e14` | 656,038 | Undersized | — | — | — | — | No checkpoint in the factor-of-two target band |
-| `1e16` | 8,453,853 | Near optimum | `C1e16_S5` | 7,340,032 | 227,049,472 | 30.93 | 1.5867 (`n=1`, seed 0) |
-| `1e16` | 8,453,853 | Oversized | — | — | — | — | No checkpoint in the factor-of-two target band |
-| `1e16` | 8,453,853 | Undersized | `C1e16_S4` | 3,440,640 | 484,409,344 | 140.79 | 1.6471 (`n=1`, seed 0) |
+These are role selections based on the fitted `N_opt`, not a claim that S3 has
+the lowest loss among every completed run. `C1e15_S4` seed 0 has loss 1.9616,
+and seed 17 has loss 1.9577; the latter is the lowest observed run at this
+budget. S4 remains visible in the all-run plot and conclusion.
 
-`N_opt` values come from the fitted IsoFLOP output. Model size, token count,
-seed, and run losses come from matching completed JSON/checkpoint pairs. The
-`n=2` mean and standard deviation are computed from the two actual S2 run
-losses, not from repeated copies of one result.
+## D2 held-out comparison
 
-## D2: fixed holdout results
+D2 scores the continuation after a 16-token prompt on the same 200
+deduplicated TinyStories holdout examples. A win is a strictly lower
+per-example continuation loss; ties are not wins.
 
-The cache scanned 2,119,489 nonempty training stories and 21,990 validation
-stories. It found 6,601 exact full-story duplicates and 7,629 shared
-first-32-token prefixes; 7,629 stories were excluded in total. Of the 14,360
-eligible validation stories, 200 were sampled deterministically. Each example
-uses the first 16 tokens as context and scores the following up-to-48 tokens.
-The win rate counts a strict lower per-story continuation NLL as a win; ties
-count as non-wins. Wilson intervals are across the 200 stories, not across
-training seeds.
+| Comparison | Wins | Wilson 95% | Mean loss, paper vs comparison | Paired mean delta (comparison − paper) |
+|---|---:|---:|---:|---:|
+| S3 vs S2 | 166/200 (83%) | [0.771841, 0.875721] | 1.9649949822 vs 2.0730681291 | 0.1080731469 |
+| S3 vs S5 | 191/200 (95.5%) | [0.916703, 0.976147] | 1.9649949822 vs 2.2038059431 | 0.2388109609 |
 
-| Budget | Comparison | Mean held-out continuation NLL | Near-optimum wins | Wilson 95% |
-|---:|---|---:|---:|---:|
-| `1e14` | `C1e14_S2` vs `C1e14_S4` | 2.7759 vs 4.5144 | 200/200 (100%) | 98.1%–100.0% |
-| `1e16` | `C1e16_S5` vs `C1e16_S4` | 1.5698 vs 1.6301 | 146/200 (73%) | 66.5%–78.7% |
+The paired-difference panels use the same examples and report bootstrap
+intervals and sign tests as complementary evidence, not replacements for the
+Wilson intervals. These results concern this fixed dataset and these
+checkpoints; they are not evidence about large language models in general.
 
-At `1e14`, the result strongly favors the near-optimal checkpoint over the
-very undertrained oversized checkpoint on this TinyStories holdout. At `1e16`,
-the near-optimal model wins more often, but the mean loss difference is only
-0.0603 nats/token and each model has one training seed. These results support
-the comparison for these checkpoints and this dataset; they do not prove a
-general rule for large language models.
+## Additional measured evidence
 
-## D3: parametric fit used by the dashboard
+The valid total-model IsoFLOP profiles include five compute budgets:
 
-The dashboard reads the real-data fit from
-`results/approach3_fit_params.json`:
+| Compute C | N_opt | D_opt |
+|---:|---:|---:|
+| 1e14 | 656,038 | 25,405,044 |
+| 3e14 | 1,020,584 | 48,991,558 |
+| 1e15 | 2,126,549 | 78,374,253 |
+| 3e15 | 4,297,724 | 116,340,662 |
+| 1e16 | 8,432,290 | 197,652,901 |
 
-| Parameter | Measured fit |
-|---|---:|
-| E | 1.309550 |
-| A | 1,390.202615 |
-| B | 2,467,391.806434 |
-| alpha | 0.563095 |
-| beta | 0.887260 |
-| Scaling exponent a | 0.611754 |
-| Scaling exponent b | 0.388246 |
+The 1e15 ledger contains six completed runs. Their `C_flops_6ND` values are
+within 0.116% of the target. **SAI LỆCH:** the recorded Appendix F values range
+from 1,199,775,626,035,200 to 1,711,375,789,326,336 FLOPs, about 19.978% to
+71.138% above the target. Read the compute ledger by definition; do not treat
+these two compute measures as interchangeable.
 
-At `1e14`, the fitted IsoFLOP minimum loss is 2.6402. For the S4 checkpoint,
-the refreshed parametric formula estimates about 15,309,571 total tokens to
-reach that fitted loss at its current parameter count, or 3.16 times its
-current 4,849,664 tokens. This is a model-based estimate, not a result of
-actually training S4 longer.
+At 1e15, the measured total-model `N_opt` estimates span 1,905,985
+(IsoFLOP/train, non-embedding converted to total) to 3,559,584 (paper Eq. 10).
+The dashboard identifies this spread as sensitive to measurement method.
+Approach 3 non-embedding sources provide exponents but no `N_opt`, so they are
+shown as coefficients and not plotted as optima. Train-loss curves are
+available for S2, S3, and S5.
 
-## Example prompts selected from all 200 D2 cases
+All six Step 6 panels are implemented. The only omitted plotted values are
+Approach 3 non-embedding `N_opt` values absent from their source files; their
+available exponents remain in the table. The quiz anonymizes three choices
+deterministically from the prompt, saves successful generation results, and
+offers a timestamped fallback.
 
-These are not selected by visual story quality. “Largest gap” and “smallest
-gap” are the three greatest and three smallest absolute per-story NLL
-differences between S4 and S2 at `1e14`. For every row, `gap = S4 loss − S2
-loss`; positive values favor S2. The generations below use seed 0, temperature
-0.8, top-k 40, and at most 32 newly generated tokens. Both models sometimes
-produce repetitive or ungrammatical text.
+## Running and data-only use
 
-### Largest loss gaps
+From the repository root in PowerShell:
 
-1. **Prompt:** “Once upon a time there was a creative little girl named Jenny. She loved to”<br>
-   NLL: S2 `2.6079`, S4 `5.0061`; gap `+2.3981`.<br>
-   S2 continuation: “play outside and play with her friends. One day, Lily met a little boy named Lily...”<br>
-   S4 continuation: “happy. ‘The girl smiled to the lot.’ ...”
-2. **Prompt:** “Once upon a time, there was a baby named Timmy. Timmy was a good”<br>
-   NLL: S2 `1.5463`, S4 `3.8862`; gap `+2.3399`.<br>
-   S2 continuation: “friend named Jerry. Mittens was a big friend. One day, Timmy's mommy said...”<br>
-   S4 continuation: “things to be friend. ... Tom to play on the big dog...”
-3. **Prompt:** “John was sad. He wanted a stamp but he did not know where to find”<br>
-   NLL: S2 `2.8400`, S4 `5.1735`; gap `+2.3336`.<br>
-   S2 continuation: “his own and make it move over the room. ...”<br>
-   S4 continuation: “his water and was play to him the lot. ...”
+```powershell
+python -m pip install -r extension/requirements-ext.txt
+$env:CUDA_VISIBLE_DEVICES = ""
+python -m streamlit run extension/dashboard.py --server.headless true
+```
 
-### Smallest loss gaps
+The current three-model generation limit is 120 new tokens; the measured
+generation took 2.12 seconds after the models were loaded. The dashboard uses
+existing checkpoints and does not train. If checkpoints are unavailable, keep
+the result-backed tables and plots in data-only mode; generation requires the
+local checkpoints and must not borrow a model from another compute budget.
+CUDA is optional because generation and D2 evaluation use CPU.
 
-1. **Prompt:** “Once upon a time, there was a harmless little mouse called Max. He wanted”<br>
-   NLL: S2 `3.7594`, S4 `4.3551`; gap `+0.5957`.
-2. **Prompt:** “Summer and her mom were walking around the park on a cold Sunday”<br>
-   NLL: S2 `4.5365`, S4 `5.3890`; gap `+0.8525`.
-3. **Prompt:** “Once upon a time there were two puppies who lived in a house together”<br>
-   NLL: S2 `3.8000`, S4 `4.6786`; gap `+0.8787`.
-
-Even the smallest gaps are positive: S2 has lower measured continuation loss
-on all 200 cases in this pair. However, the samples are from one fixed
-validation corpus and the two models have only one seed in common. Use the
-whole D2 table and show generated text without claiming that every sample is
-better.
+See [README.md](./README.md) for installation, cache details, and the complete
+test commands.

@@ -78,3 +78,13 @@
 - **Mục bị ẩn:** không có; đầu vào cho cả 6A–6F đều hiện diện. Các dòng chỉ có a/b ở Approach 3 nonembed được giữ trong bảng nhưng không vẽ N_opt vì file không cung cấp N_opt.
 - **Bất biến:** `git status` không có thay đổi trong `results/` hoặc `analysis/outputs/`; tokenizer giữ SHA-256 `48C7D7145DFC0AE53AF005A310EC6FBAA903ECB99CE622761C97E4720E99F401`. Cache generation nằm ngoài vùng bảo vệ và bị ignore.
 - **Quyết định:** giữ biểu đồ/bảng mở rộng trong expander đóng mặc định để không kéo dài luồng demo chính; không sửa số liệu nguồn. Chưa push/merge.
+
+## Bước 7 — Chốt
+
+- **File đã sửa:** `tests/test_dashboard_logic.py`, `extension/README.md`, `extension/predictions.md`, `extension/demo_script.md`, mục này trong WORK_LOG.
+- **Test `pick_roles` không phụ thuộc checkpoint thật:** dùng JSON/profile và `.pt` rỗng trong `tmp_path`; monkeypatch `RESULTS_DIR`, `MODELS_DIR`, `ISO_PROFILE_PATH`; bao phủ đủ năm ca S2/S3/S5, S4 vẫn không thay paper ở N_opt hiện tại, paper chuyển sang S4 khi N_opt=2,5M, thiếu S5 không mượn run 1e16, seed vắng trả vai rỗng kèm lý do. Test gọi `pytest.importorskip("torch")`.
+- **Tài liệu:** README ghi cách chạy, chế độ chỉ số liệu khi thiếu checkpoint, CPU/CUDA, không train lại, `max_new=120` (đo 2,12 giây sau khi nạp model) và trạng thái 6A–6F. `predictions.md` được làm mới từ JSON hiện hành. **SAI LỆCH tài liệu cũ:** file này từng nói không dùng được 1e15 và ghi N_opt 1e16 là 8.453.853; dữ liệu hiện tại có role S2/S3/S5 ở 1e15 và N_opt 1e16=8.432.290. Đã thay bằng snapshot đúng; không sửa kết quả nguồn. Kịch bản demo 3 phút và năm câu hỏi khó nằm trong `extension/demo_script.md`, không gõ cứng số đo.
+- **Lệnh và kết quả:** `CUDA_VISIBLE_DEVICES="" python -m pytest tests -q` (**29 passed**, 1 cảnh báo deprecation); `python -m unittest analysis.test_analysis analysis.test_parametric analysis.test_integration` (**24 passed**); `python extension/check_demo_data.py` PASS (6 log 1e15, chọn S3/S5/S2, 28 checkpoint `.pt`, train/val/eval cache hiện diện). Streamlit chạy tạm ở headless mode; `/_stcore/health` trả HTTP 200 `ok`; process được dừng sau kiểm tra.
+- **Ảnh chụp:** không có Playwright/Selenium hoặc trình duyệt Chrome/Edge/Chromium cài sẵn; không cài công cụ mới. Vì vậy chưa tạo ảnh trong `extension/demo_backup/`.
+- **Bất biến:** kiểm tra git không thấy sửa `results/`, `analysis/outputs/` hoặc tokenizer; SHA-256 tokenizer vẫn `48C7D7145DFC0AE53AF005A310EC6FBAA903ECB99CE622761C97E4720E99F401`. Không push, không merge vào main.
+- **Việc còn lại cho con người:** nếu cần ảnh dự phòng, mở tab chính trên máy có trình duyệt và lưu ảnh vào `extension/demo_backup/`. Không còn tác vụ huấn luyện/copy checkpoint; máy hiện tại có ba checkpoint bắt buộc và CUDA, nhưng demo được cấu hình chạy CPU.

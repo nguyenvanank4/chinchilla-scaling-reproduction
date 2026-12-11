@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 from unittest.mock import patch
@@ -351,3 +352,76 @@ def test_dashboard_shows_missing_role_without_cross_budget_fallback():
     assert budget_select.value == budget_label
     assert logic.pick_roles(1e14, seed=0)["small"] is None
     assert any("Lưới checkpoint không có mô hình đủ gần N_opt/4" in warning.value for warning in app.warning)
+
+
+def test_pick_roles_uses_only_local_budget_logs_and_checkpoints(tmp_path, monkeypatch):
+    pytest.importorskip("torch")
+    results_dir = tmp_path / "results"
+    models_dir = tmp_path / "models"
+    results_dir.mkdir()
+    models_dir.mkdir()
+    profile_path = tmp_path / "profile.json"
+    monkeypatch.setattr(logic, "RESULTS_DIR", results_dir)
+    monkeypatch.setattr(logic, "MODELS_DIR", models_dir)
+    monkeypatch.setattr(logic, "ISO_PROFILE_PATH", profile_path)
+
+    def write_profile(n_opt):
+        profile_path.write_text(
+            json.dumps([
+                {"status": "ok", "C": 1e15, "N_opt": n_opt}
+            ]),
+            encoding="utf-8",
+        )
+
+    def write_run(name, budget, n_params, *, checkpoint=False, seed=0):
+        result = {
+            "status": "completed",
+            "compute": {"C_target": budget, "D_tokens": 10_000},
+            "model": {"name": name, "N_total": n_params},
+            "results": {"final_eval_loss": 2.0},
+            "runtime": {"seed": seed},
+        }
+        (results_dir / f"{name}.json").write_text(
+            json.dumps(result),
+            encoding="utf-8",
+        )
+        if checkpoint:
+            (models_dir / f"{name}.pt").write_bytes(b"")
+
+    for name, n_params, has_checkpoint in (
+        ("C1e15_S1", 500_000, False),
+        ("C1e15_S2", 835_584, True),
+        ("C1e15_S3", 1_703_936, True),
+        ("C1e15_S4", 3_440_640, False),
+        ("C1e15_S5", 7_340_032, True),
+    ):
+        write_run(name, 1e15, n_params, checkpoint=has_checkpoint)
+    write_profile(2.13e6)
+
+    roles = logic.pick_roles(1e15, seed=0)
+    assert roles["small"]["run_id"] == "C1e15_S2"
+    assert roles["paper"]["run_id"] == "C1e15_S3"
+    assert roles["large"]["run_id"] == "C1e15_S5"
+
+    (models_dir / "C1e15_S4.pt").write_bytes(b"")
+    assert logic.pick_roles(1e15, seed=0)["paper"]["run_id"] == "C1e15_S3"
+
+    write_profile(2.5e6)
+    assert logic.pick_roles(1e15, seed=0)["paper"]["run_id"] == "C1e15_S4"
+
+    write_profile(2.13e6)
+    (models_dir / "C1e15_S5.pt").unlink()
+    write_run("C1e16_S5", 1e16, 7_340_032, checkpoint=True)
+    roles = logic.pick_roles(1e15, seed=0)
+    assert roles["large"] is None
+    reason = logic.missing_role_reason(1e15, "large", seed=0)
+    assert "thiếu tệp checkpoint" in reason
+    assert [row["run_id"] for row in logic.find_checkpoints(1e16)] == [
+        "C1e16_S5"
+    ]
+
+    absent_seed = logic.pick_roles(1e15, seed=17)
+    assert all(absent_seed[role] is None for role in logic.ROLE_KEYS)
+    seed_reason = logic.missing_role_reason(1e15, "paper", seed=17)
+    assert "seed 0" in seed_reason
+    assert "không có checkpoint cho seed 17" in seed_reason
