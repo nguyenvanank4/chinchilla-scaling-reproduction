@@ -58,6 +58,7 @@ class AnalysisTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "C1e14_S1.json").write_text("{}", encoding="utf-8")
+            (root / "C1e14_S1_seed17.json").write_text("{}", encoding="utf-8")
             (root / "comparison_3_sources.json").write_text("{}", encoding="utf-8")
             (root / "L0_paper_replication.json").write_text("{}", encoding="utf-8")
             (root / "approach3_fit_params.json").write_text("{}", encoding="utf-8")

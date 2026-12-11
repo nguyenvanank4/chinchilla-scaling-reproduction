@@ -26,7 +26,7 @@ py -3 analysis/demo.py --budget 1e15 --profiles analysis/outputs/isoflop_total_e
 py -3 -m unittest analysis.test_analysis -v
 ```
 
-Outputs are written to `analysis/outputs/`. Synthetic and real fits use separate suffixes so they cannot overwrite each other. By default, synthetic logs are excluded from empirical analysis. The current real grid has 24 valid runs across five budgets; rerun the loader and both loss fits before updating the report. `isoflop_fit.py` requires at least three distinct model sizes per budget and reports insufficient or non-convex fits explicitly; power-law regression requires at least two successful budget minima. Bootstrap requires at least three successful budget minima.
+Outputs are written to `analysis/outputs/`. Synthetic and real fits use separate suffixes so they cannot overwrite each other. By default, synthetic logs and files whose names contain `_seed` are excluded from the primary analysis. The planned grid has 24 valid runs across five budgets; four selected seed-17 replicas are reported separately and must not silently add extra weight to the primary fits. Rerun the loader and both loss fits before updating the report. `isoflop_fit.py` requires at least three distinct model sizes per budget and reports insufficient or non-convex fits explicitly; power-law regression requires at least two successful budget minima. Bootstrap requires at least three successful budget minima.
 
 `fit_budget_halves.py` compares separate log-log fits below `1e15` FLOPs (two budget minima) and at/above `1e15` FLOPs (three minima). This is a descriptive sensitivity check, not a formal curvature test: the lower fit is determined by only two points. Results are saved as `budget_half_sensitivity_{train,eval}_real.json`.
 

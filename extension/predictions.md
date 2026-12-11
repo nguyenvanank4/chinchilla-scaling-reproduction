@@ -59,17 +59,17 @@ The dashboard reads the real-data fit from
 
 | Parameter | Measured fit |
 |---|---:|
-| E | 1.281457 |
-| A | 926.961238 |
-| B | 2,241,983.420730 |
-| alpha | 0.530315 |
-| beta | 0.880996 |
-| Scaling exponent a | 0.624239 |
-| Scaling exponent b | 0.375761 |
+| E | 1.309550 |
+| A | 1,390.202615 |
+| B | 2,467,391.806434 |
+| alpha | 0.563095 |
+| beta | 0.887260 |
+| Scaling exponent a | 0.611754 |
+| Scaling exponent b | 0.388246 |
 
-At `1e14`, the fitted IsoFLOP minimum loss is 2.6402. For the oversized S4
-checkpoint, the parametric formula estimates about 15,422,638 total tokens to
-reach that fitted loss at its current parameter count, or 3.18 times its
+At `1e14`, the fitted IsoFLOP minimum loss is 2.6402. For the S4 checkpoint,
+the refreshed parametric formula estimates about 15,309,571 total tokens to
+reach that fitted loss at its current parameter count, or 3.16 times its
 current 4,849,664 tokens. This is a model-based estimate, not a result of
 actually training S4 longer.
 

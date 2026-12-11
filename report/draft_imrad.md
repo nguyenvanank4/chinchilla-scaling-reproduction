@@ -83,26 +83,26 @@ All 24 runs pass validation. Table 1 summarizes the five per-budget fits; every 
 | `3e15` | 5 | Fit | `4.22e6` | `1.18e8` | 1.613 |
 | `1e16` | 5 | Fit | `8.50e6` | `1.96e8` | 1.431 |
 
-The paper-matched profiles and minima are shown in `analysis/outputs/isoflop_total_train_real.png`. Across all five budgets, the smoothed-training-loss regression gives `a=0.5700`, `b=0.4300`, `R²_N=0.993`, and `R²_D=0.988`; the 10th–90th subset-bootstrap intervals are `[0.5539, 0.6150]` and `[0.3850, 0.4461]`. Validation-loss sensitivity gives `a=0.5707`, `b=0.4293`, with intervals `[0.5570, 0.6105]` and `[0.3895, 0.4430]`. Training-loss minima using non-embedding parameter count range from `3.40e5` to `7.07e6`; their token counts still use total model parameters in `C=6ND`.
+The paper-matched profiles and minima are shown in `analysis/outputs/isoflop_total_train_real.png`. Across all five budgets, the smoothed-training-loss regression gives `a=0.5682`, `b=0.4318`, `R²_N=0.994`, and `R²_D=0.990`; the 10th–90th subset-bootstrap intervals are `[0.5527, 0.6102]` and `[0.3898, 0.4473]`. Validation-loss sensitivity gives `a=0.5687`, `b=0.4313`, with intervals `[0.5565, 0.6056]` and `[0.3944, 0.4435]`. Training-loss minima using non-embedding parameter count range from `3.40e5` to `7.05e6`; their token counts still use total model parameters in `C=6ND`. Four seed-17 runs are supplementary and excluded from these primary 24-run fits.
 
 ### 3.3. Parametric loss-law analysis
 
-On all 24 experimental runs, the evaluation-loss fit gives `E=1.2815`, `A=926.96`, `B=2,241,983.42`, `alpha=0.5303`, and `beta=0.8810`, with `R²=0.9153`, `RMSE=0.2147`, and `MAE=0.0991`. The closed-form scaling exponents are `a=0.6242`, `b=0.3758`. The smoothed-training-loss sensitivity fit gives `a=0.6002`, `b=0.3998`.
+On the 24 planned experimental runs, the evaluation-loss fit gives `E=1.3096`, `A=1,390.20`, `B=2,467,391.81`, `alpha=0.5631`, and `beta=0.8873`, with `R²=0.9064`, `RMSE=0.2238`, and `MAE=0.1022`. The closed-form scaling exponents are `a=0.6118`, `b=0.3882`. The smoothed-training-loss sensitivity fit gives `a=0.6001`, `b=0.3999`.
 
-For the extrapolation check, the model fit on 19 runs with `C < 1e16` predicts `N_opt=8.60M` and `D_opt=193.75M` at `C=1e16`; the full 24-run fit gives `8.88M` and `187.69M`. Relative differences are `-3.13%` and `+3.23%`, respectively. On the five held-out runs, predicted-loss error is `RMSE=0.2407`, `MAE=0.1332`, and `MAPE=5.95%`. The extreme undertrained `C1e16_S8` point contributes substantially to the holdout error. The fitted contour is `figures/fig_approach3_contour.png`; machine-readable results are in `results/approach3_fit_params.json` and `results/comparison_3_sources.json`.
+For the extrapolation check, the model fit on 19 runs with `C < 1e16` predicts `N_opt=8.45M` and `D_opt=197.15M` at `C=1e16`; the full 24-run fit gives `8.62M` and `193.30M`. Relative differences are `-1.95%` and `+1.99%`, respectively. On the five held-out runs, predicted-loss error is `RMSE=0.3021`, `MAE=0.1581`, and `MAPE=6.60%`. The extreme undertrained `C1e16_S8` point contributes substantially to the holdout error. The fitted contour is `figures/fig_approach3_contour.png`; machine-readable results are in `results/approach3_fit_params.json` and `results/comparison_3_sources.json`.
 
 ### 3.4. Scaling exponents and comparison with published estimates
 
-The paper-matched regression on smoothed training loss over all five budgets gives `a=0.570`, `b=0.430` (`R²_N=0.993`, `R²_D=0.988`); the mean fitted token-to-parameter ratio is 35.6. The 10th–90th percentile subset-bootstrap intervals are `[0.554, 0.615]` for `a` and `[0.385, 0.446]` for `b`. The validation-loss sensitivity fit gives `a=0.571`, `b=0.429`.
+The paper-matched regression on smoothed training loss over all five budgets gives `a=0.568`, `b=0.432` (`R²_N=0.994`, `R²_D=0.990`); the mean fitted token-to-parameter ratio is 35.3. The 10th–90th percentile subset-bootstrap intervals are `[0.553, 0.610]` for `a` and `[0.390, 0.447]` for `b`. The validation-loss sensitivity fit gives `a=0.569`, `b=0.431`.
 
 **Table 2. Reference exponents and group estimates (24/24 runs)**
 
 | Method | a | b | Interpretation |
 |---|---:|---:|---|
-| Group IsoFLOP (smoothed train) | 0.570 | 0.430 | Five fitted budgets |
-| Group IsoFLOP (validation sensitivity) | 0.571 | 0.429 | Five fitted budgets |
-| Group parametric fit (eval) | 0.624 | 0.376 | 24 runs |
-| Group parametric fit (smoothed train) | 0.600 | 0.400 | 24 runs |
+| Group IsoFLOP (smoothed train) | 0.568 | 0.432 | Five fitted budgets |
+| Group IsoFLOP (validation sensitivity) | 0.569 | 0.431 | Five fitted budgets |
+| Group parametric fit (eval) | 0.612 | 0.388 | 24 planned runs |
+| Group parametric fit (smoothed train) | 0.600 | 0.400 | 24 planned runs |
 | Chinchilla Approach 1 | 0.50 | 0.50 | Published reference |
 | Chinchilla Approach 2 | 0.49 (0.462–0.534) | 0.51 (0.483–0.529) | Table 2, 10th–90th percentiles |
 | Chinchilla Approach 3 | 0.46 | 0.54 | Published reference |
@@ -110,7 +110,7 @@ The paper-matched regression on smoothed training loss over all five budgets giv
 
 Hoffmann et al. report Approach 2 exponents `a=0.49`, `b=0.51` in Table 2 (10th–90th percentiles `[0.462, 0.534]` and `[0.483, 0.529]`) from nine budgets between `6e18` and `3e21` FLOPs. The group IsoFLOP estimate is more model-heavy and its subset-bootstrap intervals do not overlap those published intervals. However, the group uses five much smaller budgets and a small TinyStories model grid; the subset samples are budget minima, not independent training replications. The difference should therefore be treated as a result of this setup, not evidence that the paper's conclusion is incorrect. The paper-matched power-law plot is `analysis/outputs/scaling_power_law_real_train.png`; the machine-readable comparison is `analysis/outputs/scaling_exponents_real_train.csv`.
 
-To probe possible frontier curvature, separate fits below `1e15` FLOPs (two minima) and at/above `1e15` (three minima) give training-loss exponents `(a,b)=(0.3699,0.6301)` and `(0.6080,0.3920)`; validation-loss fits give `(0.3875,0.6125)` and `(0.5982,0.4018)`. This shift is consistent with curvature, but the low-budget slope is determined by only two points and is not a formal curvature test. Results are saved in `analysis/outputs/budget_half_sensitivity_{train,eval}_real.json`.
+To probe possible frontier curvature, separate fits below `1e15` FLOPs (two minima) and at/above `1e15` (three minima) give training-loss exponents `(a,b)=(0.3854,0.6146)` and `(0.6076,0.3924)`; validation-loss fits give `(0.4022,0.5978)` and `(0.5977,0.4023)`. This shift is consistent with curvature, but the low-budget slope is determined by only two points and is not a formal curvature test. Results are saved in `analysis/outputs/budget_half_sensitivity_{train,eval}_real.json`.
 
 ### 3.5. Training-schedule ablation
 
@@ -129,7 +129,7 @@ All four differences are negative, so these runs do not support the prediction t
 
 ### 4.1. Interpreting the scaling estimate (24/24 runs)
 
-The full-grid IsoFLOP estimate suggests that optimal model size increases faster with compute than optimal token count (`a > b`), unlike the approximately balanced Chinchilla estimate. The full five-budget fit is more complete than the earlier partial analysis, but the bootstrap resamples budgets rather than repeated training runs and has only five distinct subsets. The low/high budget split also shifts the fitted `a` from about 0.37 to 0.61, which motivates further curvature analysis but is not conclusive with only two low-budget minima.
+The full-grid IsoFLOP estimate suggests that optimal model size increases faster with compute than optimal token count (`a > b`), unlike the approximately balanced Chinchilla estimate. The full five-budget fit is more complete than the earlier partial analysis, but the bootstrap resamples budgets rather than repeated training runs and has only five distinct subsets. The low/high budget split also shifts the fitted `a` from about 0.39 to 0.61, which motivates further curvature analysis but is not conclusive with only two low-budget minima.
 
 The fitted token-to-parameter ratio of about 35.6 also differs from the often-quoted ratio near 20. Plausible contributors include the small and discrete model grid, TinyStories and its tokenizer, the fixed training hyperparameters, and the different scaling regime at these parameter and compute scales. The current data do not isolate these explanations.
 
@@ -143,7 +143,7 @@ The A8 literature review finds three additional text/table differences in Hoffma
 
 ### 4.3. Parametric-model interpretation
 
-The parametric fit's `a=0.6242` (evaluation loss) and `a=0.6002` (smoothed training loss) are more model-heavy than the paper's Approach 3 value `a=0.46`. At `C=1e16`, however, the fitted allocation has `D/N` between about 21 and 26 tokens per parameter, near the common Chinchilla heuristic. The extrapolation allocation differs from the full-data fit by only a few percent, but the loss fit is affected by strongly undertrained edge points, especially `C1e16_S8`; the held-out loss error is materially larger than the allocation error. These are small-scale predictive results, not evidence of general large-model extrapolation accuracy.
+The parametric fit's `a=0.6118` (evaluation loss) and `a=0.6001` (smoothed training loss) are more model-heavy than the paper's Approach 3 value `a=0.46`. At `C=1e16`, however, the fitted allocation has `D/N` between about 22 and 25 tokens per parameter, near the common Chinchilla heuristic. The extrapolation allocation differs from the full-data fit by about 2%, but the loss fit is affected by strongly undertrained edge points, especially `C1e16_S8`; the held-out loss error remains larger than the allocation error. These are small-scale predictive results, not evidence of general large-model extrapolation accuracy.
 
 ## 5. Conclusion
 
