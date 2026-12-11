@@ -59,7 +59,8 @@ def _validate_baseline(path, model):
     return baseline
 
 
-def _run_train(model, fixed_tokens, run_tag, args, eval_steps=None):
+def _run_train(model, fixed_tokens, run_tag, args, eval_steps=None, seed=0,
+               warmup_frac=0.03):
     command = [
         sys.executable, os.path.join(SRC_DIR, "train.py"),
         "--model", model, "--fixed_tokens", str(fixed_tokens),
@@ -67,7 +68,7 @@ def _run_train(model, fixed_tokens, run_tag, args, eval_steps=None):
         "--data_dir", args.data_dir,
         "--out_dir", RUNS_DIR, "--ckpt_dir", CKPT_DIR, "--model_dir", MODEL_DIR,
         "--micro_bs", str(args.micro_bs), "--precision", args.precision,
-        "--seed", "0", "--lr", "3e-3", "--warmup_frac", "0.03",
+        "--seed", str(seed), "--lr", "3e-3", "--warmup_frac", str(warmup_frac),
     ]
     if eval_steps:
         command.extend(["--eval_steps", ",".join(str(step) for step in sorted(set(eval_steps)))])
@@ -78,6 +79,16 @@ def run_experiments(args):
     os.makedirs(RUNS_DIR, exist_ok=True)
     os.makedirs(CKPT_DIR, exist_ok=True)
     os.makedirs(MODEL_DIR, exist_ok=True)
+    if args.experiment in ("warmup", "full"):
+        for warmup_frac in (0.01, 0.03, 0.10):
+            _run_train("S2", FIXED_TOKENS,
+                       f"A7_warmup{int(warmup_frac * 100):02d}pct",
+                       args, warmup_frac=warmup_frac)
+    if args.experiment in ("seed", "full"):
+        for seed in (0, 17, 42):
+            _run_train("S2", FIXED_TOKENS, f"A7_seed{seed}", args, seed=seed)
+    if args.experiment not in ("horizon", "full"):
+        return
     _run_train("S5", MATCHED_S5_TOKENS, S5_MATCHED_TAG, args)
 
     for model in MODELS:
@@ -181,7 +192,10 @@ def main(argv=None):
                       help="run the S5 matched baseline and four 150M-token ablations")
     mode.add_argument("--plot-only", action="store_true",
                       help="plot and compare previously completed A7 runs")
-    parser.add_argument("--data_dir", default=os.path.join(TEAM_A_ROOT, "data", "tinystories"))
+    parser.add_argument("--experiment", choices=("horizon", "warmup", "seed", "full"),
+                        default="horizon",
+                        help="run isolated horizon, warmup, seed or complete A7 experiments")
+    parser.add_argument("--data_dir", default=os.path.join(REPO_ROOT, "data", "tinystories"))
     parser.add_argument("--micro_bs", type=int, default=8)
     parser.add_argument("--precision", choices=["auto", "bf16", "fp16", "fp32"], default="bf16")
     args = parser.parse_args(argv)
