@@ -31,3 +31,14 @@
 - **Git status rút gọn:** nhánh `demo-1e15`; `extension/run_d2.py` mới và cập nhật WORK_LOG; file cache D2 không xuất hiện trong status.
 - **Sai lệch tài liệu/dữ liệu:** D2 trung bình giữ cùng thứ tự validation: S3 tốt hơn S2, S2 tốt hơn S5. Không có SAI LỆCH so với các mốc S2/S3/S5; phép đo không bao gồm S4 vì cặp D2 yêu cầu chỉ S3–S2 và S3–S5.
 - **Quyết định:** giữ nguyên dữ liệu D2 đo được, không chỉnh sửa log huấn luyện; dùng cache hiện tại cho các bước UI.
+
+## Bước 3 — Tab "Câu chuyện chính"
+
+- **File đã sửa:** `extension/dashboard.py`, `extension/demo_logic.py`, `tests/test_demo_logic.py`, `tests/test_dashboard_ui.py`, mục này trong WORK_LOG.
+- **Thay đổi:** tab chính được ghim ở C=1e15, ba thẻ và biểu đồ lấy từ `pick_roles`/`find_completed_runs`; biểu đồ chứa mọi run hoàn tất, điểm seed riêng và dấu trung bình khi có nhiều seed, cùng vạch N_opt. Các tab dashboard cũ được gom dưới tab "Chi tiết". Thêm `fmt_vi` và dùng định dạng Việt cho số liệu trên tab chính.
+- **Lệnh và kết quả:** `CUDA_VISIBLE_DEVICES="" python -m pytest tests/test_demo_logic.py tests/test_dashboard_ui.py tests/test_dashboard_logic.py -q` (**19 passed**, 1 cảnh báo deprecation). Lần đầu test UI fail vì đường dẫn tương đối được phân giải từ `tests/`; đổi sang đường dẫn tuyệt đối từ `__file__`, lần chạy kế tiếp pass.
+- **Cổng kiểm tra:** AppTest không có exception; tab chính có trước, Chi tiết giữ các tab cũ; N và loss trong cả ba thẻ khớp dữ liệu lấy trực tiếp từ `pick_roles(1e15, 0)`; giá trị hiển thị đã format kiểu Việt; test helper/regression PASS.
+- **Bất biến:** `results/`, `analysis/outputs/`, `data/tinystories/` và tokenizer không đổi; ba mẫu ignore PASS.
+- **Git status rút gọn:** nhánh `demo-1e15`; dashboard, hai test mới/cập nhật, demo_logic và WORK_LOG thuộc bước này; file ngoài scope có từ trước không stage.
+- **Sai lệch tài liệu/dữ liệu:** số thẻ xác nhận S2 N=835.584/loss=2,0786; S3 N=1.703.936/loss=1,9687; S5 N=7.340.032/loss=2,2141. S4 vẫn hiện trong biểu đồ và có loss thấp hơn S3; không tuyên bố S3 là loss thấp nhất tuyệt đối.
+- **Quyết định:** giữ dashboard cũ nguyên chức năng trong "Chi tiết"; thêm tab chính trước, không thay đổi công thức hay dữ liệu.
