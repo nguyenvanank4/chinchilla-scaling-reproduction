@@ -4,7 +4,7 @@
 
 Với mỗi ngân sách, `analysis/isoflop_fit.py` fit loss cuối theo đa thức bậc hai của `ln(N)`. Để so sánh đúng Approach 2 của bài báo, dùng loss train cuối đã làm mượt Gaussian cửa sổ 10 (`--loss train`); loss validation được chạy riêng như một phân tích nhạy cảm (`--loss eval`). Đáy được đổi về `N_opt`; `D_opt` được tính từ FLOPs thực tế theo `C = 6ND`. Nếu có dưới ba kích thước mô hình, hoặc parabol không lồi, chương trình ghi trạng thái/cảnh báo thay vì xuất một đáy không đáng tin cậy. Đáy ngoài khoảng N đã chạy được đánh dấu là ngoại suy.
 
-`analysis/load_results.py` kiểm tra trạng thái run, loss, thông tin N/D/C và sai số giữa FLOPs ghi trong JSON với `6*N_total*D_tokens`; báo danh sách ô trong lưới 24 run còn thiếu. Synthetic được loại khỏi kết quả thực nghiệm mặc định. `analysis/bootstrap.py` fit hồi quy log-log `N_opt(C)` và `D_opt(C)`; bootstrap lấy không hoàn lại 80% số ngân sách fit được trong 100 lần, rồi báo phân vị 10–90%. Với năm ngân sách synthetic, sample size là bốn; với ba ngân sách thực nghiệm hiện fit được, sample size là hai nên chỉ có ba tập con khác nhau. Khoảng thực nghiệm vì vậy rất thô và không đại diện cho bootstrap trên nhiều run độc lập.
+`analysis/load_results.py` kiểm tra trạng thái run, loss, thông tin N/D/C và sai số giữa FLOPs ghi trong JSON với `6*N_total*D_tokens`; synthetic được loại khỏi kết quả thực nghiệm mặc định. `analysis/bootstrap.py` fit hồi quy log-log `N_opt(C)` và `D_opt(C)`; bootstrap lấy không hoàn lại 80% số ngân sách fit được trong 100 lần, rồi báo phân vị 10–90%. Với năm ngân sách thực nghiệm, mỗi mẫu gồm bốn minima và chỉ có năm tập con khác nhau; vì vậy khoảng này vẫn là mô tả thô theo ngân sách, không phải ước lượng biến thiên giữa các lần huấn luyện độc lập.
 
 ## Kiểm chứng pipeline bằng Eq. 10
 
@@ -22,27 +22,38 @@ Pipeline thu hồi gần hệ số giải tích, nhưng kết quả trên là sy
 
 ## Trạng thái dữ liệu huấn luyện hiện có
 
-Sau khi thêm sáu log B8 vào `results/`, hiện có 13/24 run hợp lệ, không có lỗi kiểm tra schema/FLOPs; còn thiếu 11 run của C. Fit parabol thành công ở ba ngân sách:
+Lưới hiện có đủ 24/24 run hợp lệ, không có lỗi schema/FLOPs hay ngân sách bị thiếu. Fit parabol thành công ở cả năm ngân sách:
 
 | C (FLOPs) | Số điểm | N_opt | D_opt (token) | Ghi chú |
 |---:|---:|---:|---:|---|
-| `1e14` | 4 | `6.61e5` | `2.52e7` | Fit trong khoảng N đã chạy |
-| `3e14` | 3 | `9.21e5` | `5.43e7` | Fit trong khoảng N đã chạy |
-| `1e15` | 0 | — | — | Chưa có run |
-| `3e15` | 2 | — | — | Cần tối thiểu một điểm nữa |
-| `1e16` | 4 | `8.57e6` | `1.94e8` | Fit trong khoảng N đã chạy |
+| `1e14` | 4 | `6.61e5` | `2.52e7` | Loss fit 2.623 |
+| `3e14` | 5 | `9.92e5` | `5.04e7` | Loss fit 2.164 |
+| `1e15` | 5 | `2.09e6` | `7.96e7` | Loss fit 1.804 |
+| `3e15` | 5 | `4.22e6` | `1.18e8` | Loss fit 1.613 |
+| `1e16` | 5 | `8.50e6` | `1.96e8` | Loss fit 1.431 |
 
-Hồi quy log-log trên ba ngân sách fit được từ loss train đã làm mượt cho `a=0.5759`, `b=0.4241` (`R²_N=0.988`, `R²_D=0.978`). Bootstrap phân vị 10–90% cho `a` là `[0.3028, 0.6361]`, `b` là `[0.3639, 0.6972]`. Phân tích nhạy cảm trên loss validation cho `a=0.5720`, `b=0.4280`, nên lựa chọn train/eval không đổi định tính kết quả hiện tại.
+Hồi quy log-log trên cả năm ngân sách từ loss train đã làm mượt cho `a=0.5700`, `b=0.4300` (`R²_N=0.993`, `R²_D=0.988`, trung bình `D/N=35.6`). Bootstrap phân vị 10–90% cho `a` là `[0.5539, 0.6150]`, `b` là `[0.3850, 0.4461]`. Phân tích nhạy cảm trên loss validation cho `a=0.5707`, `b=0.4293` (`R²_N=0.995`, `R²_D=0.990`, `D/N=35.1`), với khoảng tương ứng `[0.5570, 0.6105]` và `[0.3895, 0.4430]`. Chọn train hay validation không làm thay đổi định tính kết luận.
 
-Trong PDF gốc, Approach 2 báo `a=0.49` (10–90%: `0.462–0.534`) và `b=0.51` (`0.483–0.529`), Table 2. Bài báo fit loss cuối đã làm mượt từ 9 ngân sách `6e18`–`3e21` FLOPs, trong khi hiện tại chỉ có 3 ngân sách fit được (`1e14`, `3e14`, `1e16`), không có run `1e15`, và chỉ 2 điểm tại `3e15`. Hệ số điểm của nhóm nghiêng về tăng tham số nhanh hơn (`a` cao hơn 0.086), nhưng khoảng bootstrap rất rộng và chứa các hệ số của bài báo; chưa có bằng chứng đủ mạnh về khác biệt. Bootstrap hiện tại chỉ có ba tập con ngân sách khác nhau, nên cũng không thể so sánh độ rộng khoảng với bài báo như thể cùng mức dữ liệu. Tham chiếu: Hoffmann et al. (2022), arXiv:2203.15556v1, Sec. 3.2 (PDF p. 6), Table 2 (PDF p. 8).
+Trong PDF gốc, Approach 2 báo `a=0.49` (10–90%: `0.462–0.534`) và `b=0.51` (`0.483–0.529`), Table 2. Bài báo dùng 9 ngân sách `6e18`–`3e21` FLOPs; nhóm dùng 5 ngân sách thấp hơn nhiều (`1e14`–`1e16`) và TinyStories. Ước lượng điểm của nhóm nghiêng về tăng tham số nhanh hơn (`a` cao hơn 0.08), nhưng hai khoảng bootstrap chồng lấp đáng kể; đây không phải bằng chứng về khác biệt có ý nghĩa. Mức độ chính xác của hai khoảng cũng không thể so trực tiếp do số ngân sách và quy mô mẫu khác nhau. Tham chiếu: Hoffmann et al. (2022), arXiv:2203.15556v1, Sec. 3.2 (PDF p. 6), Table 2 (PDF p. 8).
 
-Phân tích nhạy cảm dùng loss train và `N_nonembed` cho trục kích thước cho các đáy lần lượt khoảng `3.40e5`, `5.09e5`, `7.19e6` tại `1e14`, `3e14`, `1e16`. `D` tương ứng được suy từ compute thực tế với `N_total`, không coi embedding bị loại khỏi FLOPs. Đây là phân tích nhạy cảm về cách đếm tham số, không phải một phép đo compute mới.
+Phân tích nhạy cảm dùng loss train và `N_nonembed` cho trục kích thước cho các đáy lần lượt khoảng `3.40e5`, `5.46e5`, `1.34e6`, `3.26e6`, `7.07e6` tại năm ngân sách tăng dần. `D` tương ứng vẫn được suy từ compute thực tế với `N_total`, không coi embedding bị loại khỏi FLOPs. Đây là phân tích nhạy cảm về cách đếm tham số, không phải một phép đo compute mới.
 
-Envelope exploratory kết hợp log run và 5 file A7 có 254 quan sát loss, gom theo các bin log-compute rộng 0.25 thập kỷ để chọn loss thấp nhất trong mỗi bin. Hình và bảng tương ứng là `analysis/outputs/loss_envelope.png` và `analysis/outputs/loss_envelope.csv`. A7 thay đổi lịch học nên envelope này chỉ để minh họa, không thay thế IsoFLOP khớp lịch.
+Envelope exploratory kết hợp 24 log run và 5 file A7 có 397 quan sát loss, gom theo các bin log-compute rộng 0.25 thập kỷ để chọn loss thấp nhất trong mỗi bin. Hình và bảng tương ứng là `analysis/outputs/loss_envelope.png` và `analysis/outputs/loss_envelope.csv`. A7 thay đổi lịch học nên envelope này chỉ để minh họa, không thay thế IsoFLOP khớp lịch.
 
-## Sáu run B8
+## Kiểm tra độ cong bằng hai nửa ngân sách
 
-Sáu log `C3e14_S1`, `C3e14_S2`, `C3e14_S3`, `C3e15_S4`, `C1e16_S6`, `C1e16_S7` đã được đưa vào `results/`, đều có `status=completed`, `runner=B` và vượt kiểm tra schema/FLOPs. Còn 11 run trong lưới thuộc phần C; sau khi có thêm các log đó, cần chạy lại loader, fit và bootstrap để cập nhật kết luận.
+`analysis/fit_budget_halves.py` fit riêng các minima dưới `1e15` FLOPs (hai ngân sách `1e14`, `3e14`) và từ `1e15` trở lên (ba ngân sách `1e15`, `3e15`, `1e16`):
+
+| Loss dùng để fit | Nhóm ngân sách thấp `(a, b)` | Nhóm ngân sách cao `(a, b)` | Chênh lệch `a` (cao − thấp) |
+|---|---:|---:|---:|
+| Train smoothed | `(0.3699, 0.6301)` | `(0.6080, 0.3920)` | `+0.2381` |
+| Validation | `(0.3875, 0.6125)` | `(0.5982, 0.4018)` | `+0.2107` |
+
+Độ dốc ở vùng compute cao lớn hơn rõ rệt trong phép chia này, phù hợp với khả năng frontier có độ cong. Tuy nhiên, phía thấp chỉ có hai điểm nên đường thẳng đi qua chúng chính xác theo định nghĩa; kết quả chỉ là kiểm tra độ nhạy mô tả, không phải kiểm định thống kê hay bằng chứng đủ để khẳng định curvature. JSON tái lập: `analysis/outputs/budget_half_sensitivity_train_real.json` và `analysis/outputs/budget_half_sensitivity_eval_real.json`.
+
+## Sáu run B
+
+Sáu log `C3e14_S1`, `C3e14_S2`, `C3e14_S3`, `C3e15_S4`, `C1e16_S6`, `C1e16_S7` có `status=completed`, `runner=B` và vượt kiểm tra schema/FLOPs. Cùng các log của A và C, chúng hoàn tất 24/24 run.
 
 ## Tái lập
 

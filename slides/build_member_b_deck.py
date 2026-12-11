@@ -122,8 +122,8 @@ def build_deck() -> Path:
         3.75,
         1.55,
         [
-            "1e15 chưa có run; 3e15 mới có 2 model.",
-            f"{coverage['runs_found']}/24 run hợp lệ.",
+            "Cả 5 ngân sách đều có 4–5 model để fit.",
+            f"{coverage['valid_runs']}/24 log hợp lệ.",
             "Đáy parabol là ước lượng trong lưới, không phải run được huấn luyện trực tiếp.",
         ],
         14,
@@ -134,7 +134,7 @@ def build_deck() -> Path:
         prs,
         "06 | N_opt, D_opt tăng theo compute",
         6,
-        "Ước lượng sơ bộ từ 3 ngân sách có profile hợp lệ; chưa có điểm ở 1e15 và profile 3e15 chưa fit được.",
+        "Hồi quy dùng đủ 5 ngân sách từ 1e14 đến 1e16 FLOPs; bootstrap theo ngân sách, không phải lặp run độc lập.",
     )
     slide.shapes.add_picture(str(required_images[1]), Inches(0.45), Inches(1.2), width=Inches(8.35))
     add_text(slide, 9.0, 1.45, 3.55, 0.4, "HỒI QUY LOG–LOG", 15, BLUE, True)
@@ -158,8 +158,8 @@ def build_deck() -> Path:
         1.7,
         [
             f"Mean D/N = {fit['mean_tokens_per_parameter']:.1f}.",
-            "Khoảng rộng; chỉ có 3 tập con bootstrap khác nhau.",
-            "Chưa kết luận khác Chinchilla/Kaplan.",
+            "Bootstrap 80% chỉ có 5 tập con ngân sách khác nhau.",
+            "Kết quả mô tả; cần thận trọng khi so với bài báo.",
         ],
         14,
     )
@@ -169,7 +169,7 @@ def build_deck() -> Path:
         prs,
         "08 | Đối chiếu và mức độ chắc chắn",
         8,
-        "Nguồn tham chiếu theo kế hoạch nghiên cứu; nhóm hiện có 13/24 run, 11 run còn thiếu thuộc phần C.",
+        f"Nguồn tham chiếu theo kế hoạch nghiên cứu; {coverage['valid_runs']}/24 run hợp lệ trên đủ 5 ngân sách.",
     )
     rows = [
         ("Phương pháp", "a", "b", "Ghi chú"),
@@ -206,9 +206,8 @@ def build_deck() -> Path:
         5.65,
         11.7,
         0.8,
-        "Approach 2 dùng 9 ngân sách (6e18–3e21 FLOPs); nhóm hiện chỉ fit được 3. "
-        "Ước lượng điểm lệch nhưng khoảng rất rộng và chứa kết quả bài báo; chưa thể kết luận khác biệt. "
-        "Cần thêm 11 run C.",
+        "Approach 2 dùng 9 ngân sách lớn hơn nhiều (6e18–3e21 FLOPs); nhóm có 5 ngân sách ở quy mô nhỏ. "
+        "Bootstrap theo minima ngân sách không phải biến thiên giữa các lần huấn luyện; không suy rộng kết quả thành mâu thuẫn với bài báo.",
         14,
         NAVY,
         True,

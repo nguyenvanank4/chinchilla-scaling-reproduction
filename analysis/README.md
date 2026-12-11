@@ -15,17 +15,24 @@ py -3 analysis/load_results.py --input results
 py -3 analysis/isoflop_fit.py --input results --tag real
 py -3 analysis/isoflop_fit.py --input results --loss train --tag real
 py -3 analysis/bootstrap.py --profiles analysis/outputs/isoflop_total_train_real.json --tag real_train
+py -3 analysis/bootstrap.py --profiles analysis/outputs/isoflop_total_eval_real.json --tag real
 py -3 analysis/isoflop_fit.py --input results --parameter-count nonembed --tag real
+py -3 analysis/fit_budget_halves.py --loss train
+py -3 analysis/fit_budget_halves.py --loss eval
 py -3 analysis/envelope.py --input results --ablation-dir team_a/results/ablation
+py -3 analysis/isoflop_fit.py --input results --loss eval --tag appendix_f --compute-accounting appendix-f
+py -3 -m unittest analysis.test_integration -v
 py -3 analysis/demo.py --budget 1e15 --profiles analysis/outputs/isoflop_total_eval_synthetic.json
 py -3 -m unittest analysis.test_analysis -v
 ```
 
-Outputs are written to `analysis/outputs/`. Synthetic and real fits use separate suffixes so they cannot overwrite each other. By default, synthetic logs are excluded from empirical analysis. `isoflop_fit.py` requires at least three distinct model sizes per budget and reports insufficient or non-convex fits explicitly; power-law regression requires at least two successful budget minima. Bootstrap requires at least three successful budget minima.
+Outputs are written to `analysis/outputs/`. Synthetic and real fits use separate suffixes so they cannot overwrite each other. By default, synthetic logs are excluded from empirical analysis. The current real grid has 24 valid runs across five budgets; rerun the loader and both loss fits before updating the report. `isoflop_fit.py` requires at least three distinct model sizes per budget and reports insufficient or non-convex fits explicitly; power-law regression requires at least two successful budget minima. Bootstrap requires at least three successful budget minima.
+
+`fit_budget_halves.py` compares separate log-log fits below `1e15` FLOPs (two budget minima) and at/above `1e15` FLOPs (three minima). This is a descriptive sensitivity check, not a formal curvature test: the lower fit is determined by only two points. Results are saved as `budget_half_sensitivity_{train,eval}_real.json`.
 
 For comparison with the paper's Approach 2, use `--loss train`: the paper fits final smoothed training loss. The default `--loss eval` is a validation-loss sensitivity analysis; do not conflate its estimates with the paper-matched result.
 
-The six runs assigned to B by the current plan are `C3e14_S1`, `C3e14_S2`, `C3e14_S3`, `C3e15_S4`, `C1e16_S6`, and `C1e16_S7`. They are now present in the workspace `results/` directory. For reproduction on a GPU, run each with:
+The six runs assigned to B by the current plan are `C3e14_S1`, `C3e14_S2`, `C3e14_S3`, `C3e15_S4`, `C1e16_S6`, and `C1e16_S7`. They are present in `results/`; together with the other members' logs they complete the 24-run grid. For reproduction on a GPU, run each with:
 
 ```powershell
 py -3 team_a/src/train.py --model S1 --budget 3e14 --micro_bs 8 --precision auto --runner B
