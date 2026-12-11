@@ -42,3 +42,14 @@
 - **Git status rút gọn:** nhánh `demo-1e15`; dashboard, hai test mới/cập nhật, demo_logic và WORK_LOG thuộc bước này; file ngoài scope có từ trước không stage.
 - **Sai lệch tài liệu/dữ liệu:** số thẻ xác nhận S2 N=835.584/loss=2,0786; S3 N=1.703.936/loss=1,9687; S5 N=7.340.032/loss=2,2141. S4 vẫn hiện trong biểu đồ và có loss thấp hơn S3; không tuyên bố S3 là loss thấp nhất tuyệt đối.
 - **Quyết định:** giữ dashboard cũ nguyên chức năng trong "Chi tiết"; thêm tab chính trước, không thay đổi công thức hay dữ liệu.
+
+## Bước 4 — Truyện, D2 và kết luận
+
+- **File đã sửa:** `extension/dashboard.py`, `extension/demo_logic.py`, `tests/test_demo_logic.py`, `tests/test_dashboard_logic.py`, `tests/test_dashboard_ui.py`, `extension/README.md`, mục này trong WORK_LOG.
+- **Thay đổi:** tab chính nạp checkpoint bằng CPU khi mở; prompt, nút sinh ba truyện cùng seed/tham số, đo runtime và tự thử max_new 120→80→60→40→20 nếu cần; bảng D2 dùng cache/hoặc nút tính CPU; `build_conclusion` thuần có bốn nhánh A–D và luôn liệt kê run loss thấp hơn paper.
+- **Lệnh và kết quả:** `CUDA_VISIBLE_DEVICES="" python -m pytest tests/test_demo_logic.py tests/test_dashboard_ui.py tests/test_dashboard_logic.py -q` (**24 passed**, 1 cảnh báo deprecation). Đã bấm nút sinh thật trong AppTest với 3 checkpoint; không exception, đủ 3 truyện, CPU và thời gian đo lần sinh cuối 2,12 giây ở 120 token.
+- **Cổng kiểm tra:** A/B/C/D và fmt_vi PASS; AppTest xác nhận câu hỏi, ba role, biểu đồ, ô nhập, nút sinh, D2 và kết luận; 3 truyện cùng seed 0/temp 0,8/top-k 40 PASS; runtime <20 giây PASS; D2 lấy từ cache 200 truyện PASS.
+- **Bất biến:** protected paths, tokenizer, data và ignore rules không đổi.
+- **Git status rút gọn:** nhánh `demo-1e15`; code/test/docs/log của Bước 4 là các thay đổi duy nhất thuộc bước này; file untracked có từ trước không stage.
+- **Sai lệch tài liệu/dữ liệu:** kết luận sinh từ JSON và D2 thật: S3 có loss validation thấp hơn S2/S5, nhưng S4 (seed 0 và 17) vẫn thấp hơn S3; câu cuối của giao diện nêu rõ cả hai run S4. Không có SAI LỆCH số liệu mới.
+- **Quyết định:** giữ 120 token làm giới hạn hiện tại vì đo CPU 2,12 giây sau khi nạp model; ngưỡng tự giảm 20 giây và các mức dự phòng được ghi trong README.

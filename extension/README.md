@@ -26,14 +26,34 @@ From the repository root:
 
 ```powershell
 python -m pip install -r extension/requirements-ext.txt
-python extension/dashboard_logic.py --build-cache
+$env:CUDA_VISIBLE_DEVICES = ""
+if (-not (Test-Path extension/cache/eval_200.json)) {
+    python extension/dashboard_logic.py --build-cache
+}
 python -m streamlit run extension/dashboard.py
 ```
 
 The dashboard uses Streamlit fragments for the step-by-step play control and
 requires Streamlit 1.50 or newer.
 
-## Tabs
+## Câu chuyện chính
+
+The first tab is pinned to `C = 1e15` and selects its roles from the matching
+completed JSON logs and available checkpoints. It shows every completed run
+at that budget, including runs without checkpoints and multiple seeds, and
+formats displayed values using Vietnamese separators. Text generation and D2
+evaluation load models on CPU; D2 uses 200 deduplicated holdout stories with a
+16-token prompt and a 48-token continuation.
+
+The generation button starts at 120 new tokens and automatically tries shorter
+lengths (80, 60, 40, then 20) if the three-model CPU generation takes 20 seconds
+or longer. With the models already loaded, the measured first generation in
+this environment took 2.12 seconds at 120 tokens, so 120 remains the current
+limit.
+
+## Chi tiết
+
+The earlier detailed views remain grouped under the **Chi tiết** tab:
 
 - **Tổng quan** explains the compute-allocation question and plots the measured
   IsoFLOP optima.

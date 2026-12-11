@@ -5,6 +5,7 @@ import json
 import html
 import math
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +20,7 @@ if str(EXTENSION_DIR) not in sys.path:
     sys.path.insert(0, str(EXTENSION_DIR))
 
 import dashboard_logic as logic
-from demo_logic import fmt_vi
+from demo_logic import build_conclusion, fmt_vi
 
 
 @st.cache_resource
@@ -273,6 +274,220 @@ def render_main_story_tab() -> None:
         "Mỗi chấm là một run thật; hình thoi là trung bình khi một mô hình có "
         "nhiều seed; vạch đỏ là N_opt fit từ validation."
     )
+
+    st.subheader("Viết tiếp cùng một câu")
+    prompt = st.text_input(
+        "Câu mở đầu",
+        key="main_prompt",
+        placeholder="Ví dụ: Once upon a time, a little girl found",
+    )
+    generation_seed = 0
+    temperature = 0.8
+    top_k = 40
+    st.caption(
+        f"Cùng seed {fmt_vi(generation_seed, nd=0)}, temperature "
+        f"{fmt_vi(temperature, nd=1)}, top-k {fmt_vi(top_k, nd=0)} cho cả ba vai."
+    )
+
+    tokenizer = None
+    try:
+        tokenizer = cached_tokenizer()
+    except (FileNotFoundError, ValueError) as error:
+        st.error(f"Không nạp được tokenizer: {error}")
+
+    models: dict[str, Any] = {}
+    with st.spinner("Nạp checkpoint trên CPU..."):
+        for role in logic.ROLE_KEYS:
+            record = roles[role]
+            if record is None:
+                continue
+            try:
+                models[role] = cached_model(str(record["checkpoint"]), "cpu")
+            except (FileNotFoundError, ValueError, RuntimeError) as error:
+                st.error(f"Không nạp được {record['run_id']} trên CPU: {error}")
+
+    if st.button("Viết tiếp ba truyện", type="primary", key="main_generate"):
+        if tokenizer is None:
+            st.error("Thiếu tokenizer; không thể sinh truyện.")
+        elif not prompt.strip():
+            st.warning("Nhập câu mở đầu trước khi sinh.")
+        elif not models:
+            st.warning("Không có checkpoint nào tải được để sinh truyện.")
+        else:
+            generation = None
+            elapsed_total = 0.0
+            for candidate_max_new in (120, 80, 60, 40, 20):
+                started = time.perf_counter()
+                generated: dict[str, str] = {}
+                try:
+                    for role in logic.ROLE_KEYS:
+                        if role not in models:
+                            continue
+                        trace = logic.generate_trace(
+                            models[role],
+                            tokenizer,
+                            prompt,
+                            generation_seed,
+                            temperature,
+                            top_k,
+                            candidate_max_new,
+                            False,
+                        )
+                        generated[role] = (
+                            trace[-1]["generated_text"] if trace else ""
+                        )
+                except (ValueError, RuntimeError) as error:
+                    st.error(f"Không thể sinh truyện: {error}")
+                    break
+                elapsed = time.perf_counter() - started
+                elapsed_total += elapsed
+                generation = {
+                    "prompt": prompt,
+                    "stories": generated,
+                    "max_new": candidate_max_new,
+                    "elapsed_seconds": elapsed,
+                    "total_seconds": elapsed_total,
+                    "temperature": temperature,
+                    "top_k": top_k,
+                    "seed": generation_seed,
+                }
+                if elapsed < 20 or candidate_max_new == 60:
+                    break
+
+            if generation is not None:
+                st.session_state["main_generation"] = generation
+
+    generation = st.session_state.get("main_generation")
+    if generation and generation["prompt"] == prompt:
+        if generation["elapsed_seconds"] >= 20:
+            st.warning(
+                f"CPU vẫn mất {fmt_vi(generation['elapsed_seconds'], nd=2)} giây "
+                f"ở mức {fmt_vi(generation['max_new'], nd=0)} token; hiển thị "
+                "kết quả nhưng lần demo sau nên dùng CPU nhanh hơn."
+            )
+        st.info(
+            f"Số token tối đa: {fmt_vi(generation['max_new'], nd=0)}; "
+            f"thời gian lần sinh cuối: "
+            f"{fmt_vi(generation['elapsed_seconds'], nd=2)} giây; "
+            f"tổng thời gian gồm các lần tự giảm: "
+            f"{fmt_vi(generation['total_seconds'], nd=2)} giây."
+        )
+        story_columns = st.columns(3)
+        for column, role in zip(story_columns, logic.ROLE_KEYS):
+            with column, st.container(border=True):
+                st.subheader(logic.ROLE_NAMES[role])
+                if roles[role] is None:
+                    st.warning(logic.missing_role_reason(BUDGET, role, seed=0))
+                elif not generation["stories"].get(role):
+                    st.info("Không sinh được token tiếp theo.")
+                else:
+                    st.text(generation["stories"][role])
+        st.caption("Truyện sinh ra chỉ để minh họa; kết luận dựa trên loss.")
+
+    st.subheader("Tỷ lệ thắng trên 200 truyện holdout")
+    st.caption(
+        "Một truyện là thắng khi loss của vai gần N_opt thấp hơn nghiêm ngặt "
+        "loss vai so sánh. D2 chấm 48 token sau prompt 16 token."
+    )
+    eval_payload = (
+        cached_eval_payload(str(logic.EVAL_CACHE_PATH))
+        if logic.EVAL_CACHE_PATH.is_file()
+        else None
+    )
+    d2_vectors: dict[str, list[float]] = {}
+    if eval_payload is not None:
+        d2_vectors.update(
+            logic.load_cached_eval_metrics(
+                [roles[role] for role in logic.ROLE_KEYS if roles[role] is not None],
+                eval_payload,
+            )
+        )
+    d2_vectors.update(st.session_state.get("main_d2_vectors", {}))
+    expected_ids = [
+        roles[role]["run_id"]
+        for role in logic.ROLE_KEYS
+        if roles[role] is not None
+    ]
+    d2_ready = len(expected_ids) == 3 and all(
+        len(d2_vectors.get(run_id, [])) == 200 for run_id in expected_ids
+    )
+    if eval_payload is None:
+        st.info("Thiếu cache eval_200.json; chưa có D2 để hiển thị.")
+    elif not d2_ready:
+        if st.button("Tính D2", key="main_calculate_d2"):
+            evaluation_records = [
+                roles[role] for role in logic.ROLE_KEYS if roles[role] is not None
+            ]
+            with st.spinner("Đang tính D2 trên CPU; không dùng GPU..."):
+                new_vectors = logic.cached_eval_metrics(
+                    evaluation_records, eval_payload, device="cpu"
+                )
+            st.session_state["main_d2_vectors"] = new_vectors
+            st.rerun()
+        st.info("D2 chưa có đủ cache cho cả ba vai.")
+    else:
+        paper_record = roles["paper"]
+        comparison_rows = []
+        d2_comparisons: dict[str, dict[str, Any] | None] = {}
+        for role in ("small", "large"):
+            other_record = roles[role]
+            if paper_record is None or other_record is None:
+                d2_comparisons[role] = None
+                continue
+            comparison = logic.summarize_eval_comparison(
+                d2_vectors[paper_record["run_id"]],
+                d2_vectors[other_record["run_id"]],
+            )
+            d2_comparisons[role] = comparison
+            low, high = comparison["wilson_95"]
+            delta = comparison["mean_paired_delta"]
+            comparison_rows.append({
+                "So sánh": f"S3 / {other_record['model']}",
+                "Thắng / tổng": (
+                    f"{fmt_vi(comparison['wins'], nd=0)} / "
+                    f"{fmt_vi(comparison['total'], nd=0)}"
+                ),
+                "Tỷ lệ thắng": f"{fmt_vi(comparison['win_rate'] * 100, nd=1)}%",
+                "Wilson 95%": (
+                    f"{fmt_vi(low * 100, nd=1)}–{fmt_vi(high * 100, nd=1)}%"
+                ),
+                "Chênh loss (đối chiếu − S3)": (
+                    f"{'+' if delta >= 0 else '−'}{fmt_vi(abs(delta), nd=4)}"
+                ),
+            })
+        if comparison_rows:
+            st.dataframe(
+                pd.DataFrame(comparison_rows), hide_index=True, width="stretch"
+            )
+
+    paper_record = roles["paper"]
+    other_records = {role: roles[role] for role in ("small", "large")}
+    if paper_record is not None:
+        lower_loss_runs = [
+            row for row in records
+            if row["eval_loss"] < paper_record["eval_loss"]
+        ]
+    else:
+        lower_loss_runs = []
+    d2_for_conclusion: dict[str, dict[str, Any] | None] = {}
+    if d2_ready and paper_record is not None:
+        for role in ("small", "large"):
+            other_record = roles[role]
+            if other_record is not None:
+                d2_for_conclusion[role] = logic.summarize_eval_comparison(
+                    d2_vectors[paper_record["run_id"]],
+                    d2_vectors[other_record["run_id"]],
+                )
+            else:
+                d2_for_conclusion[role] = None
+    conclusion = build_conclusion(
+        paper_record,
+        other_records,
+        d2_for_conclusion,
+        lower_loss_runs,
+    )
+    st.subheader("Kết luận từ số liệu")
+    st.info(conclusion["text"])
 
 
 main_tab, details_tab = st.tabs(["Câu chuyện chính", "Chi tiết"])
@@ -1124,7 +1339,7 @@ with main_tab:
             st.warning("Không có checkpoint phù hợp để sinh văn bản.")
         else:
             result: dict[str, Any] = {"roles": {}}
-            device_name = "cuda" if __import__("torch").cuda.is_available() else "cpu"
+            device_name = "cpu"
             try:
                 with st.spinner("Các mô hình đang lần lượt đoán token tiếp theo và viết truyện..."):
                     for role in available_roles:
@@ -1315,7 +1530,7 @@ with main_tab:
                 with st.spinner("Đang chấm NLL trên 200 câu — có thể mất một lúc..."):
                     metric_vectors = logic.cached_eval_metrics(
                         evaluation_records, eval_payload,
-                        device="cuda" if __import__("torch").cuda.is_available() else "cpu",
+                        device="cpu",
                     )
                 st.session_state.d2_budget = budget
                 st.session_state.d2_seed = seed

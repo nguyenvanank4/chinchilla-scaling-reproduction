@@ -272,7 +272,7 @@ def test_dashboard_starts_with_default_prompt():
         if selectbox.label == "Ngân sách compute chung"
     )
     assert budget_select.value == 1e16
-    assert app.text_input[0].value == "Once upon a time, a little girl found"
+    assert app.text_input[-1].value == "Once upon a time, a little girl found"
     assert any("D3. Loss validation đo thật theo compute và vai" in item.value
                for item in app.subheader)
     d3_table = next(
@@ -292,18 +292,18 @@ def test_dashboard_starts_with_default_prompt():
     )
     sample_button.click().run()
     assert not app.exception
-    assert app.text_input[0].value == "The little rabbit opened the"
+    assert app.text_input[-1].value == "The little rabbit opened the"
 
 
 def test_dashboard_handles_empty_prompt():
     app = _dashboard_app().run()
-    app.text_input[0].set_value("").run()
+    app.text_input[-1].set_value("").run()
     assert not app.exception
 
 
 def test_dashboard_handles_overlong_prompt():
     app = _dashboard_app().run()
-    app.text_input[0].set_value("Once upon a time " * 80).run()
+    app.text_input[-1].set_value("Once upon a time " * 80).run()
     assert not app.exception
     assert any("giới hạn demo là 60 token" in warning.value for warning in app.warning)
 
