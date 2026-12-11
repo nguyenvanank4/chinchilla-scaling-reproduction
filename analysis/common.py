@@ -75,6 +75,8 @@ def normalize_run(run: dict[str, Any], source: str) -> dict[str, Any]:
         "N": float(n) if n is not None else None,
         "C_target": float(compute.get("C_target", run.get("C_target", 0))),
         "C_flops_6ND": float(compute.get("C_flops_6ND", 0)),
+        "C_flops_appendix_f": float(compute.get("C_flops_appendix_f", 0)),
+        "appendix_f_over_6ND": float(compute.get("appendix_f_over_6ND", 0)),
         "D_tokens": float(compute.get("D_tokens", run.get("D_tokens", 0))),
         "train_loss": train_loss,
         "eval_loss": eval_loss,
@@ -118,12 +120,15 @@ def load_runs(paths: list[Path], include_synthetic: bool = False) -> list[dict[s
     return rows
 
 
-def result_paths(input_path: Path, pattern: str = "*.json") -> list[Path]:
+def result_paths(input_path: Path) -> list[Path]:
     if input_path.is_file():
         return [input_path]
     if not input_path.is_dir():
         raise FileNotFoundError(f"input path does not exist: {input_path}")
-    return sorted(input_path.glob(pattern))
+    return sorted(
+        path for path in input_path.iterdir()
+        if path.is_file() and path.suffix.lower() == ".json" and path.name.startswith("C")
+    )
 
 
 def json_safe(value: Any) -> Any:

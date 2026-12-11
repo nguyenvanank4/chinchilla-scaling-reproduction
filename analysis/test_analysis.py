@@ -13,7 +13,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from analysis.bootstrap import bootstrap_exponents, regress_exponents
-from analysis.common import load_runs
+from analysis.common import load_runs, result_paths
+from analysis.fit_budget_halves import fit_budget_halves
 from analysis.isoflop_fit import fit_profiles
 from analysis.synthetic import generate_runs
 
@@ -53,6 +54,16 @@ class AnalysisTests(unittest.TestCase):
         self.assertFalse(row["valid"])
         self.assertTrue(any("does not match" in error for error in row["validation_errors"]))
 
+    def test_result_directory_ignores_non_run_json_artifacts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "C1e14_S1.json").write_text("{}", encoding="utf-8")
+            (root / "comparison_3_sources.json").write_text("{}", encoding="utf-8")
+            self.assertEqual(
+                [path.name for path in result_paths(root)],
+                ["C1e14_S1.json"],
+            )
+
     def test_bootstrap_is_deterministic(self):
         profiles = [
             {"C": 10.0 ** exponent, "N_opt": 10.0 ** (0.45 * exponent), "D_opt": 10.0 ** (0.55 * exponent), "status": "ok"}
@@ -64,6 +75,25 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(first["sample_size"], 4)
         self.assertTrue(np.allclose(first["a_interval_10_90"], [0.45, 0.45]))
         self.assertEqual(bootstrap_exponents(profiles[:3], repetitions=30, seed=3)["sample_size"], 2)
+
+    def test_budget_halves_report_different_piecewise_slopes(self):
+        profiles = []
+        for budget in (1e14, 3e14):
+            ratio = budget / 1e14
+            profiles.append({
+                "C": budget, "N_opt": 1e6 * ratio ** 0.5,
+                "D_opt": 1e6 * ratio ** 0.5, "status": "ok",
+            })
+        for budget in (1e15, 3e15, 1e16):
+            ratio = budget / 1e15
+            profiles.append({
+                "C": budget, "N_opt": 1e7 * ratio ** 0.7,
+                "D_opt": 1e7 * ratio ** 0.3, "status": "ok",
+            })
+        result = fit_budget_halves(profiles)
+        self.assertAlmostEqual(result["low"]["a"], 0.5)
+        self.assertAlmostEqual(result["high"]["a"], 0.7)
+        self.assertAlmostEqual(result["delta_high_minus_low"]["a"], 0.2)
 
 
 if __name__ == "__main__":
