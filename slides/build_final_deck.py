@@ -138,6 +138,10 @@ def build_final_deck() -> Path:
     fit_nonembed_eval = json.loads((RESULTS / "approach3_fit_params_nonembed_eval.json").read_text(encoding="utf-8"))
     fit_nonembed_train = json.loads((RESULTS / "approach3_fit_params_nonembed_train.json").read_text(encoding="utf-8"))
     comparison = json.loads((RESULTS / "comparison_3_sources.json").read_text(encoding="utf-8"))
+    s2_eval = comparison["source_2_isoflop"]["eval_loss"]
+    s2_train = comparison["source_2_isoflop"]["train_loss"]
+    s3_primary = comparison["source_3_parametric"]["primary"]
+    s3_train = comparison["source_3_parametric"]["alternate_loss_type"]
 
     required_imgs = [
         FIGURES / "eda_length_zipf.png",
@@ -407,11 +411,13 @@ def build_final_deck() -> Path:
         f"• b ∈ [{boot_b['b_interval_10_90'][0]:.4f}, {boot_b['b_interval_10_90'][1]:.4f}]",
         14, NAVY,
     )
+    p16_train = next(p for p in successful if abs(float(p["C"]) - 1e16) / 1e16 < 1e-6)
+    d_over_n_1e16_train = float(p16_train["D_opt"]) / float(p16_train["N_opt"])
     add_bullets(
         s6, 8.95, 4.35, 3.85, 2.4,
         [
             f"R²_N = {fit_b['N_R2']:.4f}, R²_D = {fit_b['D_R2']:.4f}.",
-            f"Mean D/N = {fit_b['mean_tokens_per_parameter']:.1f} (tại 1e16: ~23.1).",
+            f"Mean D/N = {fit_b['mean_tokens_per_parameter']:.1f} (tại 1e16: ~{d_over_n_1e16_train:.1f}).",
             f"Kiểm tra nhạy cảm eval loss: a = {fit_b_ev['a']:.4f}, b = {fit_b_ev['b']:.4f} (gần như trùng khớp).",
             "Đủ 5 ngân sách giúp khoảng tin cậy thu hẹp mạnh so với bản 3 ngân sách.",
         ],
@@ -460,7 +466,7 @@ def build_final_deck() -> Path:
     add_text(
         s7, 8.0, 6.25, 4.8, 0.72,
         f"Holdout C=1e16 ({extrap['num_holdout_points']} run): RMSE={heval['holdout_rmse_extrap']:.4f}, MAPE={heval['holdout_mape_extrap_pct']:.2f}%.\n"
-        "Trừ embedding khiến α giảm về ~0.365 (gần Chinchilla 0.34), lý giải độ lệch của a.",
+        f"Trừ embedding khiến α giảm về ~{fit_nonembed_eval['alpha']:.3f} (gần Chinchilla 0.34), lý giải độ lệch của a.",
         11.5, GREEN_DARK, True,
     )
 
@@ -487,10 +493,13 @@ def build_final_deck() -> Path:
     t8 = s8.shapes.add_table(len(t8_rows), 4, Inches(0.6), Inches(1.25), Inches(12.1), Inches(4.0)).table
     style_table(t8, (3.7, 1.15, 1.15, 6.1), t8_rows, font_size=13, header_size=13, highlight_row=1)
     add_card(s8, 0.6, 5.45, 12.1, 1.35, PALE)
+    iso_dn_min = min(s2_train["tokens_per_param_at_1e16"], s2_eval["tokens_per_param_at_1e16"])
+    iso_dn_max = max(s2_train["tokens_per_param_at_1e16"], s2_eval["tokens_per_param_at_1e16"])
     add_text(
         s8, 0.85, 5.62, 11.6, 1.05,
-        "Nhận định: Với đủ 5 ngân sách (1e14–1e16), khoảng bootstrap 10–90% của IsoFLOP [0.554, 0.615] thu hẹp rõ rệt, nằm hoàn toàn giữa Chinchilla (0.49) và Kaplan (0.73). "
-        "Tại C=1e16, IsoFLOP đề xuất D/N ≈ 23.1–23.3 tokens/param, tiệm cận quy tắc ~20 của Chinchilla; phần sai khác số mũ chủ yếu đến từ quy mô nhỏ (embedding 5–57%) và TinyStories.",
+        f"Nhận định: Với đủ 5 ngân sách (1e14–1e16), khoảng bootstrap 10–90% của IsoFLOP "
+        f"[{boot_b['a_interval_10_90'][0]:.3f}, {boot_b['a_interval_10_90'][1]:.3f}] thu hẹp rõ rệt, nằm hoàn toàn giữa Chinchilla (0.49) và Kaplan (0.73). "
+        f"Tại C=1e16, IsoFLOP đề xuất D/N ≈ {iso_dn_min:.1f}–{iso_dn_max:.1f} tokens/param, tiệm cận quy tắc ~20 của Chinchilla; phần sai khác số mũ chủ yếu đến từ quy mô nhỏ (embedding 5–57%) và TinyStories.",
         13.5, NAVY, True,
     )
 
@@ -564,10 +573,8 @@ def build_final_deck() -> Path:
     t10 = s10.shapes.add_table(len(t10_rows), 6, Inches(0.6), Inches(1.15), Inches(12.1), Inches(3.65)).table
     style_table(t10, (4.3, 1.1, 1.1, 1.9, 2.0, 1.7), t10_rows, font_size=12, header_size=12, highlight_row=6)
 
-    s2_eval = comparison["source_2_isoflop"]["eval_loss"]
-    s2_train = comparison["source_2_isoflop"]["train_loss"]
-    s3_primary = comparison["source_3_parametric"]["primary"]
-    s3_train = comparison["source_3_parametric"]["alternate_loss_type"]
+    n16_vals = [x["N_opt_at_1e16"] for x in (s2_eval, s2_train, s3_primary)]
+    dn16_vals = [x["tokens_per_param_at_1e16"] for x in (s2_eval, s2_train, s3_primary)]
 
     add_card(s10, 0.6, 4.98, 12.1, 1.9, PALE)
     add_text(s10, 0.85, 5.08, 11.6, 0.32, f"KẾT LUẬN TỔNG HỢP ({valid_runs}/{total_planned} RUN THỰC NGHIỆM)", 14, BLUE, True)
@@ -575,8 +582,8 @@ def build_final_deck() -> Path:
         s10, 0.85, 5.42, 11.6, 1.4,
         [
             f"Đồng thuận hai phương pháp: IsoFLOP cho a={s2_train['a']:.4f} (train) / {s2_eval['a']:.4f} (eval); Approach 3 cho a={s3_primary['a']:.4f} (eval) / {s3_train['a']:.4f} (train), nằm giữa Chinchilla (0.46–0.49) và Kaplan (0.73).",
-            f"Tại C=1e16 FLOPs, cả hai phương pháp hội tụ gần quy tắc Chinchilla (~20 tok/param): N_opt ≈ 8.45M–8.88M và D/N ≈ 21.1–23.3 tokens/parameter.",
-            f"Ngoại suy C6 (C<1e16 → 1e16) đạt sai số phân bổ chỉ {acmp['N_opt']['signed_pct_error']:+.2f}% (N_opt) và {acmp['D_opt']['signed_pct_error']:+.2f}% (D_opt); tách nonembed L3 cho thấy embedding (5–57%) và TinyStories (β≈0.88) là nguyên nhân đẩy a > 0.5.",
+            f"Tại C=1e16 FLOPs, cả hai phương pháp hội tụ gần quy tắc Chinchilla (~20 tok/param): N_opt ≈ {min(n16_vals)/1e6:.2f}M–{max(n16_vals)/1e6:.2f}M và D/N ≈ {min(dn16_vals):.1f}–{max(dn16_vals):.1f} tokens/parameter.",
+            f"Ngoại suy C6 (C<1e16 → 1e16) đạt sai số phân bổ chỉ {acmp['N_opt']['signed_pct_error']:+.2f}% (N_opt) và {acmp['D_opt']['signed_pct_error']:+.2f}% (D_opt); tách nonembed L3 cho thấy embedding (5–57%) và TinyStories (β≈{fit_params['beta']:.2f}) là nguyên nhân đẩy a > 0.5.",
         ],
         13, space_after=5,
     )

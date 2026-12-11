@@ -130,8 +130,11 @@ def build_deck() -> Path:
         ],
         15,
     )
+    planned_names = {model for models in PLAN.values() for model in models}
     model_rows = [("Model", "d", "Layers", "Heads", "N_total")]
     for name, (width, layers, heads) in SIZES.items():
+        if name not in planned_names:
+            continue
         model_rows.append((name, width, layers, heads, f"{n_params(width, layers)[0] / 1e6:.2f}M"))
     add_table(slide, model_rows, 5.0, 1.3, 7.5, 4.9, (1.3, 1.2, 1.5, 1.3, 2.2), 12)
     add_text(

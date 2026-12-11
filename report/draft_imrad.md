@@ -8,7 +8,7 @@
 
 **Methods.** We trained eight decoder-only GPT sizes across five compute budgets (24 runs). We analyzed smoothed training-loss IsoFLOP profiles, fit a parametric loss surface, and compared fixed-horizon cosine schedules with matched-horizon baselines.
 
-**Results.** All 24 run logs pass schema and compute validation. The five-budget IsoFLOP fit gives `a=0.570` and `b=0.430`; the parametric fit gives `a=0.624` on validation loss. All four A7 fixed-horizon comparisons have lower validation loss at the matched token count.
+**Results.** All 24 run logs pass schema and compute validation. The five-budget IsoFLOP fit gives `a=0.568` and `b=0.432`; the parametric fit gives `a=0.612` on validation loss. All four A7 fixed-horizon comparisons have lower validation loss at the matched token count.
 
 **Conclusion.** The estimates are more model-heavy than the published Chinchilla exponents, but the result is not a controlled large-scale replication. The small model grid, dataset characteristics, and A7 warm-up confound limit interpretation.
 
@@ -26,7 +26,7 @@ We used the TinyStories train and validation splits. A byte-level BPE tokenizer 
 
 The decoder-only GPT uses RMSNorm, rotary positional embeddings, causal attention, a GELU MLP of width `4d`, and tied input/output embeddings. Context length is 256 tokens. The eight model configurations span 0.459M–51.773M parameters. We trained the 24 model-budget pairs in Appendix A across five target compute budgets (`1e14`, `3e14`, `1e15`, `3e15`, and `1e16` FLOPs).
 
-Each optimizer step processes 128 sequences (32,768 tokens). For a model with `N_total` parameters and target compute `C`, the step count is `round(C / (6 * N_total) / 32,768)` and the actual token count is `D = steps * 32,768`. We used AdamW, maximum learning rate `3e-3`, cosine decay to 10% of the maximum, warm-up over 3% of the run (at least one step), gradient clipping at 1.0, and seed 0. Precision was selected per run (`bf16` or `fp16`) according to the available hardware. The same training split, batch size, and deterministic run seed were used across configurations.
+Each optimizer step processes 128 sequences (32,768 tokens). For a model with `N_total` parameters and target compute `C`, the step count is `round(C / (6 * N_total) / 32,768)` and the actual token count is `D = steps * 32,768`. We used AdamW, maximum learning rate `3e-3`, cosine decay to 10% of the maximum, warm-up over 3% of the run (at least one step), gradient clipping at 1.0, and seed 0. The finalized 24-run grid uses `bf16` on GPU (following initial mixed `bf16`/`fp16` runs across hardware), while supplementary CPU `seed=17` checks use `fp32`. The same training split, batch size, and deterministic run seed were used across primary configurations.
 
 ### 2.3. IsoFLOP analysis (Approach 2)
 
@@ -52,7 +52,7 @@ We report two compute quantities rather than treating them as interchangeable. T
 
 ### 3.1. Training and run validation
 
-All 24 planned runs are present and completed. The loader reports 24 valid logs, no schema/`6ND` errors, and no missing grid cells. Run durations include both an NVIDIA RTX 3050 Laptop GPU and Tesla T4, with per-run `fp16`/`bf16` precision recorded in the JSON logs.
+All 24 planned runs are present and completed. The loader reports 24 valid logs, no schema/`6ND` errors, and no missing grid cells. Although initial grid runs were distributed across an NVIDIA RTX 3050 Laptop GPU (`bf16`) and Tesla T4 (`fp16`), all 24 finalized `results/C*.json` logs were unified onto the RTX 3050 Laptop GPU (`bf16`) with consistent Appendix-F FLOPs accounting; four supplementary `seed=17` CPU (`fp32`) checks are reported separately.
 
 The A4 throughput benchmark measured 30 training steps at micro-batch 8 and `bf16` on an RTX 3050 Laptop GPU. Throughput ranged from 15,544 tokens/s (S8) to 99,465 tokens/s (S2). Extrapolated time for 150M tokens ranged from 25.13 minutes (S2) to 160.83 minutes (S8); these are benchmark-based estimates, not measured durations for every complete run.
 
@@ -78,10 +78,10 @@ All 24 runs pass validation. Table 1 summarizes the five per-budget fits; every 
 | Compute C (FLOPs) | Models observed | Fitted status | N_opt | D_opt (tokens) | Fitted loss |
 |---:|---:|---|---:|---:|---:|
 | `1e14` | 4 | Fit | `6.61e5` | `2.52e7` | 2.623 |
-| `3e14` | 5 | Fit | `9.92e5` | `5.04e7` | 2.164 |
-| `1e15` | 5 | Fit | `2.09e6` | `7.96e7` | 1.804 |
-| `3e15` | 5 | Fit | `4.22e6` | `1.18e8` | 1.613 |
-| `1e16` | 5 | Fit | `8.50e6` | `1.96e8` | 1.431 |
+| `3e14` | 5 | Fit | `1.01e6` | `4.96e7` | 2.165 |
+| `1e15` | 5 | Fit | `2.09e6` | `7.98e7` | 1.808 |
+| `3e15` | 5 | Fit | `4.23e6` | `1.18e8` | 1.610 |
+| `1e16` | 5 | Fit | `8.47e6` | `1.97e8` | 1.406 |
 
 The paper-matched profiles and minima are shown in `analysis/outputs/isoflop_total_train_real.png`. Across all five budgets, the smoothed-training-loss regression gives `a=0.5682`, `b=0.4318`, `R²_N=0.994`, and `R²_D=0.990`; the 10th–90th subset-bootstrap intervals are `[0.5527, 0.6102]` and `[0.3898, 0.4473]`. Validation-loss sensitivity gives `a=0.5687`, `b=0.4313`, with intervals `[0.5565, 0.6056]` and `[0.3944, 0.4435]`. Training-loss minima using non-embedding parameter count range from `3.40e5` to `7.05e6`; their token counts still use total model parameters in `C=6ND`. Four seed-17 runs are supplementary and excluded from these primary 24-run fits.
 
@@ -131,7 +131,7 @@ All four differences are negative, so these runs do not support the prediction t
 
 The full-grid IsoFLOP estimate suggests that optimal model size increases faster with compute than optimal token count (`a > b`), unlike the approximately balanced Chinchilla estimate. The full five-budget fit is more complete than the earlier partial analysis, but the bootstrap resamples budgets rather than repeated training runs and has only five distinct subsets. The low/high budget split also shifts the fitted `a` from about 0.39 to 0.61, which motivates further curvature analysis but is not conclusive with only two low-budget minima.
 
-The fitted token-to-parameter ratio of about 35.6 also differs from the often-quoted ratio near 20. Plausible contributors include the small and discrete model grid, TinyStories and its tokenizer, the fixed training hyperparameters, and the different scaling regime at these parameter and compute scales. The current data do not isolate these explanations.
+The fitted token-to-parameter ratio of about 35.3 also differs from the often-quoted ratio near 20. Plausible contributors include the small and discrete model grid, TinyStories and its tokenizer, the fixed training hyperparameters, and the different scaling regime at these parameter and compute scales. The current data do not isolate these explanations.
 
 The training data also have measurable prefix overlap: 7,629 of 21,989 checked validation stories (34.69%) share their first 32 token IDs with a training story. This statistic identifies prefix overlap, not full-story duplication or proof that a particular validation example was memorized. An exploratory lower envelope includes A7 intermediate checkpoints; because A7 uses a fixed horizon rather than the matched schedules used for IsoFLOP, it is supplementary and not a substitute for the profile regression.
 
@@ -171,7 +171,7 @@ py -3 analysis/predict.py
 | Weight decay / clipping | 0.1 for matrix weights (0 for vectors); gradient norm clip 1.0 |
 | Seed | 0 |
 | Global batch | 128 sequences × 256 tokens = 32,768 tokens/step |
-| Precision | `fp16` or `bf16`, as recorded per run |
+| Precision | `bf16` across the finalized 24-run logs (`fp32` for supplementary CPU `seed=17` checks), as recorded per run |
 | Evaluation | First 1,024 validation sequences, fixed across runs |
 
 The architecture uses vocabulary 4,096 and context 256. In the manifest below, `D` is the actual token count after rounding the target compute to whole optimizer steps.

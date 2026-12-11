@@ -34,9 +34,9 @@ Lưới hiện có đủ 24/24 run hợp lệ, không có lỗi schema/FLOPs hay
 
 Hồi quy log-log trên cả năm ngân sách từ loss train đã làm mượt cho `a=0.5682`, `b=0.4318` (`R²_N=0.994`, `R²_D=0.990`, trung bình `D/N=35.3`). Bootstrap phân vị 10–90% cho `a` là `[0.5527, 0.6102]`, `b` là `[0.3898, 0.4473]`. Phân tích nhạy cảm trên loss validation cho `a=0.5687`, `b=0.4313` (`R²_N=0.995`, `R²_D=0.992`, `D/N=34.8`), với khoảng tương ứng `[0.5565, 0.6056]` và `[0.3944, 0.4435]`. Cả hai khoảng của nhóm đều cao hơn khoảng `a` công bố `[0.462, 0.534]`; do số ngân sách, quy mô mô hình và miền compute khác nhau, đây là so sánh mô tả chứ không phải kiểm định trực tiếp.
 
-Trong PDF gốc, Approach 2 báo `a=0.49` (10–90%: `0.462–0.534`) và `b=0.51` (`0.483–0.529`), Table 2. Bài báo dùng 9 ngân sách `6e18`–`3e21` FLOPs; nhóm dùng 5 ngân sách thấp hơn nhiều (`1e14`–`1e16`) và TinyStories. Ước lượng điểm của nhóm nghiêng về tăng tham số nhanh hơn (`a` cao hơn 0.08), nhưng hai khoảng bootstrap chồng lấp đáng kể; đây không phải bằng chứng về khác biệt có ý nghĩa. Mức độ chính xác của hai khoảng cũng không thể so trực tiếp do số ngân sách và quy mô mẫu khác nhau. Tham chiếu: Hoffmann et al. (2022), arXiv:2203.15556v1, Sec. 3.2 (PDF p. 6), Table 2 (PDF p. 8).
+Trong PDF gốc, Approach 2 báo `a=0.49` (10–90%: `0.462–0.534`) và `b=0.51` (`0.483–0.529`), Table 2. Bài báo dùng 9 ngân sách `6e18`–`3e21` FLOPs; nhóm dùng 5 ngân sách thấp hơn nhiều (`1e14`–`1e16`) và TinyStories. Ước lượng điểm của nhóm nghiêng về tăng tham số nhanh hơn (`a` cao hơn 0.08) và hai khoảng bootstrap không chồng lấp; tuy nhiên, do khác biệt lớn về số ngân sách, quy mô mô hình và miền compute, đây chỉ là so sánh mô tả chứ không phải bằng chứng bác bỏ kết quả bài báo. Mức độ chính xác của hai khoảng cũng không thể so trực tiếp do số ngân sách và quy mô mẫu khác nhau. Tham chiếu: Hoffmann et al. (2022), arXiv:2203.15556v1, Sec. 3.2 (PDF p. 6), Table 2 (PDF p. 8).
 
-Phân tích nhạy cảm dùng loss train và `N_nonembed` cho trục kích thước cho các đáy lần lượt khoảng `3.40e5`, `5.56e5`, `1.34e6`, `3.27e6`, `7.05e6` tại năm ngân sách tăng dần. `D` tương ứng vẫn được suy từ compute thực tế với `N_total`, không coi embedding bị loại khỏi FLOPs. Đây là phân tích nhạy cảm về cách đếm tham số, không phải một phép đo compute mới.
+Phân tích nhạy cảm dùng loss train và `N_nonembed` cho trục kích thước cho các đáy lần lượt khoảng `3.40e5`, `5.56e5`, `1.34e6`, `3.27e6`, `7.05e6` tại năm ngân sách tăng dần. `D` tương ứng vẫn được suy từ compute thực tế với `N_total`, không coi embedding bị loại khỏi FLOPs. Vì `N_opt` được hồi quy theo `N_nonembed` trong khi `D_opt` suy từ `C / (6 * N_total_at_opt)`, tổng hai số mũ trong kiểm tra nhạy cảm `nonembed` (`a≈0.681`, `b≈0.445`) lớn hơn 1 (`a + b ≠ 1`) là hoàn toàn nhất quán theo định nghĩa. Đây là phân tích nhạy cảm về cách đếm tham số, không phải một phép đo compute mới.
 
 Envelope exploratory kết hợp 24 log run và 5 file A7 có 397 quan sát loss, gom theo các bin log-compute rộng 0.25 thập kỷ để chọn loss thấp nhất trong mỗi bin. Hình và bảng tương ứng là `analysis/outputs/loss_envelope.png` và `analysis/outputs/loss_envelope.csv`. A7 thay đổi lịch học nên envelope này chỉ để minh họa, không thay thế IsoFLOP khớp lịch.
 
@@ -53,7 +53,7 @@ Envelope exploratory kết hợp 24 log run và 5 file A7 có 397 quan sát loss
 
 ## Sáu run B
 
-Sáu log `C3e14_S1`, `C3e14_S2`, `C3e14_S3`, `C3e15_S4`, `C1e16_S6`, `C1e16_S7` có `status=completed`, `runner=B` và vượt kiểm tra schema/FLOPs. Cùng các log của A và C, chúng hoàn tất 24/24 run.
+Sáu log `C3e14_S1`, `C3e14_S2`, `C3e14_S3`, `C3e15_S4`, `C1e16_S6`, `C1e16_S7` ban đầu do Mảng B chạy trên Tesla T4 (`runner=B`, `fp16`) và sau đó được chạy lại đồng nhất trên RTX 3050 (`bf16`, ghi `runner=A` ở bản JSON chốt cuối cùng để đồng bộ phần cứng và trường Appendix-F) cùng toàn bộ 24/24 run vượt kiểm tra schema/FLOPs.
 
 ### Bốn seed bổ sung — kiểm tra riêng, không đưa vào fit 24 run
 

@@ -148,7 +148,7 @@ pip install -r requirements.txt
 
 ## 5. Đóng góp thực tế và kết quả tóm tắt
 
-Số run dưới đây được đếm từ trường `runtime.runner` của 24 log đã hoàn tất; năm run A7 là thí nghiệm bổ sung, không thuộc lưới 24 run.
+Số run dưới đây phản ánh phân công chạy ban đầu của từng thành viên (`7/24` của A trên RTX 3050; `6/24` của B và `11/24` của C trên Tesla T4, lưu trong lịch sử git). Ở bản chốt cuối cùng trong `results/C*.json`, toàn bộ lưới 24 run được tái chạy đồng nhất trên RTX 3050 (`bf16`, `runner="A"`) để thống nhất phần cứng và trường `C_flops_appendix_f`; năm run A7 là thí nghiệm bổ sung, không thuộc lưới 24 run.
 
 | Thành viên | Run chính | Phần đã hoàn thành | Báo cáo / slide |
 |---|---:|---|---|
