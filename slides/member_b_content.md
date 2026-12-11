@@ -1,11 +1,11 @@
 # Slide content — Member B
 
-These are content notes for slides 5, 6, and 8. The PowerPoint section is generated as `slides/member_b_isoflop.pptx` by `py -3 slides/build_member_b_deck.py`. Keep synthetic and real results visibly distinguished.
+These are content notes for slides 5, 6, and 8. The PowerPoint section is generated as `slides/member_b_isoflop.pptx` by `python slides/build_member_b_deck.py`. Keep synthetic and real results visibly distinguished.
 
 To rebuild after refreshing the analysis outputs, install `python-pptx` if it is unavailable and run:
 
 ```powershell
-py -3 slides/build_member_b_deck.py
+python slides/build_member_b_deck.py
 ```
 
 ## Slide 5 — IsoFLOP: where is the minimum?
@@ -17,7 +17,7 @@ py -3 slides/build_member_b_deck.py
 
 ## Slide 6 — N_opt and D_opt as compute grows
 
-- **Visual:** `analysis/outputs/scaling_power_law_real_train.png` for the paper-matched preliminary estimate; use the synthetic figure only to explain the pipeline.
+- **Visual:** `analysis/outputs/scaling_power_law_real_train.png` for the paper-matched 24-run estimate; use the synthetic figure only to explain the pipeline.
 - Log-log regression estimates N_opt proportional to C^a and D_opt proportional to C^b.
 - Current smoothed-training-loss estimate: a=0.5700, b=0.4300 from five valid budgets; subset-bootstrap 10–90% ranges are a=0.5539–0.6150 and b=0.3850–0.4461.
 - Validation-loss sensitivity is similar: a=0.5707, b=0.4293; its 10–90% ranges are a=0.5570–0.6105 and b=0.3895–0.4430.

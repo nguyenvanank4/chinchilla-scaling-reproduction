@@ -100,6 +100,10 @@ def build_deck() -> Path:
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
 
+    missing_count = int(coverage.get("missing_count", 0))
+    valid_runs = int(coverage.get("valid_runs", coverage.get("runs_found", 0)))
+    total_planned = valid_runs + missing_count
+
     # Slide 5: show the observed U-shaped profiles and distinguish missing budgets.
     slide = add_slide_base(
         prs,
@@ -113,12 +117,17 @@ def build_deck() -> Path:
         for p in successful
     ]
     add_text(slide, 9.0, 1.35, 3.65, 0.4, "CÁC ĐÁY FIT ĐƯỢC", 15, BLUE, True)
-    add_bullets(slide, 9.0, 1.85, 3.75, 2.3, supported, 15)
-    add_text(slide, 9.0, 4.25, 3.65, 0.4, "GIỚI HẠN HIỆN TẠI", 15, BLUE, True)
+    add_bullets(slide, 9.0, 1.85, 3.75, 2.5, supported, 14)
+    add_text(slide, 9.0, 4.45, 3.65, 0.4, "ĐỘ PHỦ & GHI CHÚ", 15, BLUE, True)
+    coverage_notes = [
+        f"{valid_runs}/{total_planned} run hợp lệ ({fit['n_budgets']}/5 ngân sách fit lồi).",
+        "Mọi đáy N_opt nằm trong khoảng N đã chạy." if missing_count == 0 else f"Còn thiếu {missing_count} run theo kế hoạch.",
+        "Đáy parabol là nội suy trên lưới, không phải run rời rạc.",
+    ]
     add_bullets(
         slide,
         9.0,
-        4.7,
+        4.9,
         3.75,
         1.55,
         [
@@ -155,7 +164,7 @@ def build_deck() -> Path:
         9.0,
         4.15,
         3.7,
-        1.7,
+        1.8,
         [
             f"Mean D/N = {fit['mean_tokens_per_parameter']:.1f}.",
             "Bootstrap 80% chỉ có 5 tập con ngân sách khác nhau.",
@@ -173,7 +182,7 @@ def build_deck() -> Path:
     )
     rows = [
         ("Phương pháp", "a", "b", "Ghi chú"),
-        ("Nhóm — IsoFLOP", f"{fit['a']:.3f}", f"{fit['b']:.3f}",
+        ("Nhóm — IsoFLOP (train)", f"{fit['a']:.3f}", f"{fit['b']:.3f}",
          f"10–90% a [{bootstrap['a_interval_10_90'][0]:.3f}, {bootstrap['a_interval_10_90'][1]:.3f}]; "
          f"b [{bootstrap['b_interval_10_90'][0]:.3f}, {bootstrap['b_interval_10_90'][1]:.3f}]"),
         ("Chinchilla — Approach 1", "0.50", "0.50", "Bài báo"),

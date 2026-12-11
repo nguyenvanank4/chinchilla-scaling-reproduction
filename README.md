@@ -65,6 +65,7 @@ chinchilla-scaling-reproduction/
 ├── notebooks/                   # Notebook thực nghiệm GPU & Demo bảo vệ
 │   ├── demo.ipynb               # Demo tổng hợp Mảng C: Calculator (N_opt, D_opt), contour & đối chiếu 3 nguồn
 │   ├── demo_isoflop.ipynb       # Demo tương tác cho Mảng B (IsoFLOP)
+│   ├── demo_backup.html         # Bản HTML dự phòng cho demo tổng hợp
 │   └── run_member_c_gpu.ipynb   # Notebook chạy huấn luyện các cấu hình trên GPU
 ├── report/                      # Báo cáo khoa học theo chuẩn IMRaD
 │   ├── draft_imrad.md           # Báo cáo IMRaD tích hợp kết quả 24/24 run
@@ -79,7 +80,9 @@ chinchilla-scaling-reproduction/
     ├── member_b_content.md      # Nội dung slide B đồng bộ với kết quả 24 run
     ├── member_b_isoflop.pptx
     ├── build_member_c_deck.py   # Script xuất slide Mảng C
-    └── member_c_parametric.pptx
+    ├── member_c_parametric.pptx
+    ├── build_final_deck.py      # Ghép bộ 10 slide A + B + C
+    └── final_deck_10_slides.pptx
 ```
 
 ---
@@ -128,6 +131,8 @@ pip install -r requirements.txt
 
    # Khớp dữ liệu thực nghiệm (hỗ trợ --loss-type eval|train, --param-type total|nonembed)
    python analysis/fit_parametric.py
+   python analysis/fit_parametric.py --loss-type eval --param-type nonembed --output results/approach3_fit_params_nonembed_eval.json
+   python analysis/fit_parametric.py --loss-type train --param-type nonembed --output results/approach3_fit_params_nonembed_train.json
 
    # Sinh biểu đồ contour (C5), kiểm định ngoại suy C < 1e16 -> 1e16 (C6) và so sánh 3 nguồn (C7)
    python analysis/predict.py
@@ -136,6 +141,7 @@ pip install -r requirements.txt
    python -m unittest analysis.test_parametric -v
    python slides/build_member_a_deck.py
    python slides/build_member_c_deck.py
+   python slides/build_final_deck.py
    ```
 
 ---
@@ -180,7 +186,10 @@ Chạy từ thư mục gốc. Các lệnh A4 cần GPU để đo throughput; cá
 | Power-law plot và bootstrap (train/eval) | `python analysis/bootstrap.py --profiles analysis/outputs/isoflop_total_train_real.json --tag real_train` và `python analysis/bootstrap.py --profiles analysis/outputs/isoflop_total_eval_real.json --tag real` |
 | Lower-envelope plot | `python analysis/envelope.py --input results --ablation-dir team_a/results/ablation` |
 | Approach 3 contour (`figures/fig_approach3_contour.png`) và 3-source JSON | `python analysis/predict.py` |
+| IsoFLOP sensitivity theo non-embedding parameters | `python analysis/isoflop_fit.py --input results --loss eval --parameter-count nonembed --tag real` và lặp lại với `--loss train` |
+| Approach 3 sensitivity theo non-embedding parameters | `python analysis/fit_parametric.py --loss-type eval --param-type nonembed --output results/approach3_fit_params_nonembed_eval.json` và lặp lại với `--loss-type train` |
 | Slide A (3/4/9) | `python slides/build_member_a_deck.py` |
+| Bộ slide cuối 10 trang | `python slides/build_final_deck.py` |
 | Demo 1 fallback từ log thật | `python slides/demo1_member_a.py` |
 
 GitHub repository: [nguyenvanank4/chinchilla-scaling-reproduction](https://github.com/nguyenvanank4/chinchilla-scaling-reproduction).

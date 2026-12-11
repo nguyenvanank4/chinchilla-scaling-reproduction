@@ -108,11 +108,24 @@ Khi chỉ huấn luyện bộ khớp trên **19 run** có $C < 10^{16}$ (phủ �
 | Approach 3 — Parametric (`eval`, `total`) | 0.6242 | 0.3758 | 4.210× / 2.376× | 8,880,085 | 21.14 |
 | Approach 3 — Parametric (`train`, `total`) | 0.6002 | 0.3998 | 3.983× / 2.511× | 7,965,335 | 26.27 |
 
+#### 3.3.5. Phân tích biến thể Non-Embedding — Mức L3 (`--param-type nonembed`)
+
+Để tách ảnh hưởng của ma trận embedding dùng chung ($V \times d$, với $V = 4096$) khỏi lõi khối Transformer ($N_{\text{nonembed}} = 12 L d^2$), ta khớp lại Approach 3 theo $N_{\text{nonembed}}$ cho cả `eval` và `train` (lưu tại `results/approach3_fit_params_nonembed_eval.json` và `results/approach3_fit_params_nonembed_train.json`) và đối chiếu với IsoFLOP `nonembed`:
+
+| Biến thể Approach 3 | $E$ | $A$ | $B$ | $\alpha$ | $\beta$ | $a$ | $b$ | $R^2$ | RMSE | MAE |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `total` (`eval`) | 1.2815 | 926.96 | 2,241,983.42 | 0.5303 | 0.8810 | **0.6242** | 0.3758 | 0.9153 | 0.2147 | 0.0991 |
+| `nonembed` (`eval`) | 1.2166 | 84.60 | 2,161,074.42 | **0.3653** | 0.8786 | **0.7063** | 0.2937 | 0.9151 | 0.2149 | 0.1006 |
+| `total` (`train`) | 1.2730 | 1,510.76 | 1,553,651.34 | 0.5702 | 0.8562 | **0.6002** | 0.3998 | — | — | — |
+| `nonembed` (`train`) | 1.2174 | 118.51 | 1,561,162.43 | **0.3961** | 0.8565 | **0.6838** | 0.3162 | 0.9278 | 0.2001 | 0.0993 |
+
+*Đối chiếu với IsoFLOP `nonembed` (Mảng B, 24/24 run):* IsoFLOP cho $a = 0.6837$ (`eval`) và $a = 0.6829$ (`train`) — gần như trùng khớp với mức `a = 0.6838` của Approach 3 (`train`, `nonembed`).
+
 ---
 
 ## 4. Discussion
 
-### 4.3. Phân tích kết quả 24/24 run & Lý giải độ lệch so với bài báo gốc
+### 4.3. Phân tích kết quả 24/24 run, biến thể `nonembed` & Lý giải độ lệch so với bài báo gốc
 
 1. **Bước nhảy vọt về độ ổn định ngoại suy khi đủ 24/24 run (C6):** Khi bổ sung đầy đủ cụm $C = 10^{15}$ (5 run) và hoàn thiện $C = 3\times 10^{15}$ (5 run), sai số ngoại suy phân bổ tối ưu tại $C = 10^{16}$ giảm mạnh từ `+34.59%` xuống còn **$-3.13\%$** cho $N_{\text{opt}}$ và **$+3.23\%$** cho $D_{\text{opt}}$, đồng thời loss tối ưu chỉ lệch `+2.01%`. Điều này cho thấy các ngân sách trung gian đóng vai trò then chốt giúp tách bạch độ cong của hai thành phần $A/N^\alpha$ và $B/D^\beta$.
 2. **Ảnh hưởng của vùng thiếu dữ liệu cực đoan (`S8` / Mini-Gopher) lên $R^2$:** Với 24/24 run, giá trị $R^2 = 0.9153$ ($\text{RMSE} = 0.2147$) thấp hơn mức $0.9976$ ở tập 13 run trước đó chủ yếu do xuất hiện các cấu hình bị *under-trained* rất nặng ở rìa phải (như `C1e16_S8` với $0.62$ token/tham số, loss `2.4670`; `C3e15_S7` và `C1e15_S6` có ít bước tối ưu). Hàm Huber ($\delta = 10^{-3}$) đã chủ động giảm trọng số của các ngoại lệ này để giữ bề mặt khớp cực kỳ chính xác quanh thung lũng tối ưu (sai số ở `C1e16_S4`–`S7` chỉ từ `0.05%` đến `0.26%` trên full fit).

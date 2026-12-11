@@ -24,6 +24,7 @@ EXPECTED_RUNS = {
     for budget, models in PLAN.items()
     for model in models
 }
+NON_RUN_PREFIXES = ("L0_", "approach3_", "comparison_")
 
 
 def _read_json(path: Path) -> Any:
@@ -120,14 +121,17 @@ def load_runs(paths: list[Path], include_synthetic: bool = False) -> list[dict[s
     return rows
 
 
-def result_paths(input_path: Path) -> list[Path]:
+def result_paths(input_path: Path, pattern: str = "*.json") -> list[Path]:
     if input_path.is_file():
         return [input_path]
     if not input_path.is_dir():
         raise FileNotFoundError(f"input path does not exist: {input_path}")
     return sorted(
-        path for path in input_path.iterdir()
-        if path.is_file() and path.suffix.lower() == ".json" and path.name.startswith("C")
+        path
+        for path in input_path.glob(pattern)
+        if path.is_file()
+        and path.name.startswith("C")
+        and not path.name.startswith(NON_RUN_PREFIXES)
     )
 
 

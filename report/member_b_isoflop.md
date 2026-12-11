@@ -20,7 +20,7 @@ Sinh 24 điểm theo lưới của repo, dùng `E=1.69`, `A=406.4`, `B=410.7`, `
 
 Pipeline thu hồi gần hệ số giải tích, nhưng kết quả trên là synthetic có chủ đích; không được diễn giải như phép đo TinyStories. Các đầu ra tái lập nằm trong `analysis/outputs/`, hình power law là `analysis/outputs/scaling_power_law_synthetic.png`.
 
-## Trạng thái dữ liệu huấn luyện hiện có
+## Trạng thái dữ liệu huấn luyện hiện có (Đủ 24/24 run)
 
 Lưới hiện có đủ 24/24 run hợp lệ, không có lỗi schema/FLOPs hay ngân sách bị thiếu. Fit parabol thành công ở cả năm ngân sách:
 
@@ -60,5 +60,5 @@ Sáu log `C3e14_S1`, `C3e14_S2`, `C3e14_S3`, `C3e15_S4`, `C1e16_S6`, `C1e16_S7` 
 Chạy các lệnh trong [analysis/README.md](../analysis/README.md). Test tập trung:
 
 ```powershell
-py -3 -m unittest analysis.test_analysis -v
+python -m unittest analysis.test_analysis -v
 ```

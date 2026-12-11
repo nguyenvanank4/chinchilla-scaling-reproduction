@@ -59,8 +59,14 @@ class AnalysisTests(unittest.TestCase):
             root = Path(directory)
             (root / "C1e14_S1.json").write_text("{}", encoding="utf-8")
             (root / "comparison_3_sources.json").write_text("{}", encoding="utf-8")
+            (root / "L0_paper_replication.json").write_text("{}", encoding="utf-8")
+            (root / "approach3_fit_params.json").write_text("{}", encoding="utf-8")
             self.assertEqual(
                 [path.name for path in result_paths(root)],
+                ["C1e14_S1.json"],
+            )
+            self.assertEqual(
+                [path.name for path in result_paths(root, "C1*.json")],
                 ["C1e14_S1.json"],
             )
 

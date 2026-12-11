@@ -95,7 +95,7 @@ For the extrapolation check, the model fit on 19 runs with `C < 1e16` predicts `
 
 The paper-matched regression on smoothed training loss over all five budgets gives `a=0.570`, `b=0.430` (`R²_N=0.993`, `R²_D=0.988`); the mean fitted token-to-parameter ratio is 35.6. The 10th–90th percentile subset-bootstrap intervals are `[0.554, 0.615]` for `a` and `[0.385, 0.446]` for `b`. The validation-loss sensitivity fit gives `a=0.571`, `b=0.429`.
 
-**Table 2. Reference exponents and current group estimate**
+**Table 2. Reference exponents and group estimates (24/24 runs)**
 
 | Method | a | b | Interpretation |
 |---|---:|---:|---|
@@ -127,7 +127,7 @@ All four differences are negative, so these runs do not support the prediction t
 
 ## 4. Discussion
 
-### 4.1. Interpreting the current scaling estimate
+### 4.1. Interpreting the scaling estimate (24/24 runs)
 
 The full-grid IsoFLOP estimate suggests that optimal model size increases faster with compute than optimal token count (`a > b`), unlike the approximately balanced Chinchilla estimate. The full five-budget fit is more complete than the earlier partial analysis, but the bootstrap resamples budgets rather than repeated training runs and has only five distinct subsets. The low/high budget split also shifts the fitted `a` from about 0.37 to 0.61, which motivates further curvature analysis but is not conclusive with only two low-budget minima.
 
