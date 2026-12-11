@@ -6,7 +6,7 @@
 
 ## Abstract
 
-Nghiên cứu này tái lập và kiểm chứng **Approach 3 (Parametric Loss Function Fitting)** từ Hoffmann et al. (2022) trên mô hình ngôn ngữ Transformer cỡ nhỏ huấn luyện với bộ dữ liệu TinyStories (BPE-4096). Bằng cách tham số hóa trong không gian logarit với `logsumexp`, hàm tổn thất Huber ($\delta = 10^{-3}$) và tối ưu đa điểm khởi tạo L-BFGS-B, pipeline tái lập chính xác bộ tham số Eq. 10 trên lưới tổng hợp 24 điểm (sai số tương đối $< 0.15\%$). Khi áp dụng trên toàn bộ **24/24 run thực nghiệm** (loss validation), mô hình khớp được $\hat{L}(N, D) = 1.2815 + 926.96 / N^{0.5303} + 2241983.42 / D^{0.8810}$ với $R^2 = 0.9153$, $\text{RMSE} = 0.2147$ và $\text{MAE} = 0.0991$, suy ra hệ số tỉ lệ tối ưu $a = 0.6242$, $b = 0.3758$ (tương ứng $a = 0.6002, b = 0.3998$ khi dùng smoothed training loss). Kiểm định ngoại suy từ 19 run có $C < 10^{16}$ lên ngân sách $C = 10^{16}$ FLOPs đạt sai số dự báo phân bổ tối ưu chỉ **$-3.13\%$** đối với $N_{\text{opt}}$, **$+3.23\%$** đối với $D_{\text{opt}}$ và **$+2.01\%$** đối với loss dự đoán, khẳng định độ ổn định của Approach 3 khi dữ liệu phủ đủ lưới trung gian.
+Nghiên cứu này tái lập và kiểm chứng **Approach 3 (Parametric Loss Function Fitting)** từ Hoffmann et al. (2022) trên mô hình ngôn ngữ Transformer cỡ nhỏ huấn luyện với bộ dữ liệu TinyStories (BPE-4096). Bằng cách tham số hóa trong không gian logarit với `logsumexp`, hàm tổn thất Huber ($\delta = 10^{-3}$) và tối ưu đa điểm khởi tạo L-BFGS-B, pipeline tái lập chính xác bộ tham số Eq. 10 trên lưới tổng hợp 24 điểm (sai số tương đối $< 0.15\%$). Khi áp dụng trên 24 run chính (loss validation), mô hình khớp được $\hat{L}(N, D) = 1.3096 + 1390.20 / N^{0.5631} + 2467391.81 / D^{0.8873}$ với $R^2 = 0.9064$, $\text{RMSE} = 0.2238$ và $\text{MAE} = 0.1022$, suy ra hệ số tỉ lệ tối ưu $a = 0.6118$, $b = 0.3882$ (tương ứng $a = 0.6001, b = 0.3999$ khi dùng smoothed training loss). Kiểm định ngoại suy từ 19 run có $C < 10^{16}$ lên ngân sách $C = 10^{16}$ FLOPs cho sai khác **$-1.95\%$** đối với $N_{\text{opt}}$ và **$+1.99\%$** đối với $D_{\text{opt}}$ so với fit đủ 24 run. Bốn run seed 17 được báo cáo riêng, không dùng trong fit chính.
 
 ---
 
@@ -78,9 +78,9 @@ Khi kiểm thử `fit_parametric.py --test-synthetic` trên lưới 24 điểm t
 
 #### 3.3.2. Khớp hàm tham số trên dữ liệu thực nghiệm TinyStories — Đủ 24/24 run (C5)
 
-Trên toàn bộ **24/24 run thật** (`loss_type=eval`, `param_type=total`), mô hình khớp đạt `Huber loss = 8.856e-04`, `RMSE = 0.2147`, `MAE = 0.0991`, `R² = 0.9153` với các tham số:
-- $E = 1.2815$, $A = 926.96$, $B = 2241983.42$, $\alpha = 0.5303$, $\beta = 0.8810$
-- Suy ra theo Eq. 4: $a = 0.6242$, $b = 0.3758$, $G = 0.002795$ (với `loss_type=train`: $E = 1.2730, A = 1510.76, B = 1553651.34, \alpha = 0.5702, \beta = 0.8562 \Rightarrow a = 0.6002, b = 0.3998$).
+Trên 24 run chính (`loss_type=eval`, `param_type=total`), mô hình khớp đạt `Huber loss = 9.273e-04`, `RMSE = 0.2238`, `MAE = 0.1022`, `R² = 0.9064` với các tham số:
+- $E = 1.3096$, $A = 1390.20$, $B = 2467391.81$, $\alpha = 0.5631$, $\beta = 0.8873$
+- Suy ra theo Eq. 4: $a = 0.6118$, $b = 0.3882$, $G = 0.004203$ (với `loss_type=train`: $E = 1.3008, A = 1814.33, B = 2147531.57, \alpha = 0.5848, \beta = 0.8776 \Rightarrow a = 0.6001, b = 0.3999$).
 - Biểu đồ đường đồng mức và đường biên hiệu quả được xuất tại [fig_approach3_contour.png](../figures/fig_approach3_contour.png).
 
 #### 3.3.3. Kiểm định ngoại suy $C < 10^{16} \rightarrow C = 10^{16}$ (C6)
@@ -89,12 +89,12 @@ Khi chỉ huấn luyện bộ khớp trên **19 run** có $C < 10^{16}$ (phủ �
 
 | Đại lượng tại $C = 10^{16}$ | Ngoại suy ($C < 10^{16}$, 19 run) | Fit toàn bộ (24 run) | Sai số (%) |
 | :--- | :---: | :---: | :---: |
-| $N_{\text{opt}}$ | 8,602,340 | 8,880,085 | **-3.13%** |
-| $D_{\text{opt}}$ | 193,745,739 | 187,685,892 | **+3.23%** |
-| $D_{\text{opt}} / N_{\text{opt}}$ | 22.52 | 21.14 | +6.56% |
-| Loss dự đoán ($\hat{L}$) | 1.6201 | 1.5883 | +2.01% |
+| $N_{\text{opt}}$ | 8,453,898 | 8,622,163 | **-1.95%** |
+| $D_{\text{opt}}$ | 197,147,723 | 193,300,306 | **+1.99%** |
+| $D_{\text{opt}} / N_{\text{opt}}$ | 23.32 | 22.42 | +4.02% |
+| Loss dự đoán ($\hat{L}$) | 1.6178 | 1.5921 | +1.61% |
 
-Đánh giá trên 5 điểm thực nghiệm holdout tại $C = 10^{16}$: `RMSE = 0.2407`, `MAE = 0.1332`, `MAPE = 5.95%`. Cụ thể, bốn điểm quanh vùng tối ưu (`C1e16_S4`–`S7`) có sai số dự đoán rất thấp chỉ `1.64%`–`2.22%`, trong khi điểm cực đoan thiếu dữ liệu `C1e16_S8` (Mini-Gopher, 51.8M tham số nhưng chỉ 32.2M token, $D/N = 0.62$) có loss quan sát `2.4670` cao hơn mức dự báo `1.9329` (`-21.65%`).
+Đánh giá trên 5 điểm thực nghiệm holdout tại $C = 10^{16}$: `RMSE = 0.3021`, `MAE = 0.1581`, `MAPE = 6.60%`. Bốn điểm `C1e16_S4`–`S7` có sai số dự báo ngoại suy khoảng `1.38%`–`2.20%`; điểm thiếu dữ liệu `C1e16_S8` (51.8M tham số, 32.2M token, $D/N = 0.62$) có loss quan sát `2.6078`, cao hơn dự báo `1.9349` (`-25.80%`).
 
 #### 3.3.4. Bảng đối chiếu 3 nguồn (C7)
 
@@ -103,10 +103,10 @@ Khi chỉ huấn luyện bộ khớp trên **19 run** có $C < 10^{16}$ (phủ �
 | Paper Eq. 10 (Hoffmann et al., 2022) | 0.4516 | 0.5484 | 2.829× / 3.535× | 10,069,598 | 16.44 |
 | Paper Approach 3 (Table A3) | 0.4600 | 0.5400 | 2.884× / 3.467× | — | — |
 | Kaplan et al. (2020) | 0.7300 | 0.2700 | 5.370× / 1.862× | — | — |
-| Approach 2 — IsoFLOP (`eval`) | 0.5707 | 0.4293 | 3.722× / 2.687× | 8,453,853 | 23.32 |
-| Approach 2 — IsoFLOP (`train`) | 0.5700 | 0.4300 | 3.715× / 2.692× | 8,497,108 | 23.08 |
-| Approach 3 — Parametric (`eval`, `total`) | 0.6242 | 0.3758 | 4.210× / 2.376× | 8,880,085 | 21.14 |
-| Approach 3 — Parametric (`train`, `total`) | 0.6002 | 0.3998 | 3.983× / 2.511× | 7,965,335 | 26.27 |
+| Approach 2 — IsoFLOP (`eval`) | 0.5687 | 0.4313 | 3.705× / 2.699× | 8,432,290 | 23.44 |
+| Approach 2 — IsoFLOP (`train`) | 0.5682 | 0.4318 | 3.700× / 2.703× | 8,473,998 | 23.21 |
+| Approach 3 — Parametric (`eval`, `total`) | 0.6118 | 0.3882 | 4.090× / 2.445× | 8,622,163 | 22.42 |
+| Approach 3 — Parametric (`train`, `total`) | 0.6001 | 0.3999 | 3.982× / 2.511× | 8,177,440 | 24.92 |
 
 #### 3.3.5. Phân tích biến thể Non-Embedding — Mức L3 (`--param-type nonembed`)
 
@@ -114,12 +114,12 @@ Khi chỉ huấn luyện bộ khớp trên **19 run** có $C < 10^{16}$ (phủ �
 
 | Biến thể Approach 3 | $E$ | $A$ | $B$ | $\alpha$ | $\beta$ | $a$ | $b$ | $R^2$ | RMSE | MAE |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `total` (`eval`) | 1.2815 | 926.96 | 2,241,983.42 | 0.5303 | 0.8810 | **0.6242** | 0.3758 | 0.9153 | 0.2147 | 0.0991 |
-| `nonembed` (`eval`) | 1.2166 | 84.60 | 2,161,074.42 | **0.3653** | 0.8786 | **0.7063** | 0.2937 | 0.9151 | 0.2149 | 0.1006 |
-| `total` (`train`) | 1.2730 | 1,510.76 | 1,553,651.34 | 0.5702 | 0.8562 | **0.6002** | 0.3998 | — | — | — |
-| `nonembed` (`train`) | 1.2174 | 118.51 | 1,561,162.43 | **0.3961** | 0.8565 | **0.6838** | 0.3162 | 0.9278 | 0.2001 | 0.0993 |
+| `total` (`eval`) | 1.3096 | 1,390.20 | 2,467,391.81 | 0.5631 | 0.8873 | **0.6118** | 0.3882 | 0.9064 | 0.2238 | 0.1022 |
+| `nonembed` (`eval`) | 1.2518 | 110.87 | 2,284,088.10 | **0.3899** | 0.8822 | **0.6935** | 0.3065 | 0.9067 | 0.2234 | 0.1038 |
+| `total` (`train`) | 1.3008 | 1,814.33 | 2,147,531.57 | 0.5848 | 0.8776 | **0.6001** | 0.3999 | 0.9160 | 0.2140 | 0.1012 |
+| `nonembed` (`train`) | 1.2377 | 127.12 | 2,009,905.51 | **0.4020** | 0.8732 | **0.6848** | 0.3152 | 0.9148 | 0.2155 | 0.1027 |
 
-*Đối chiếu với IsoFLOP `nonembed` (Mảng B, 24/24 run):* IsoFLOP cho $a = 0.6837$ (`eval`) và $a = 0.6829$ (`train`) — gần như trùng khớp với mức `a = 0.6838` của Approach 3 (`train`, `nonembed`).
+*Đối chiếu với IsoFLOP `nonembed` (24 run chính):* IsoFLOP cho `a=0.6815` (`eval`) và `a=0.6809` (`train`); Approach 3 cho `a=0.6935` (`eval`) và `a=0.6848` (`train`).
 
 ---
 
@@ -128,8 +128,8 @@ Khi chỉ huấn luyện bộ khớp trên **19 run** có $C < 10^{16}$ (phủ �
 ### 4.3. Phân tích kết quả 24/24 run, biến thể `nonembed` & Lý giải độ lệch so với bài báo gốc
 
 1. **Bước nhảy vọt về độ ổn định ngoại suy khi đủ 24/24 run (C6):** Khi bổ sung đầy đủ cụm $C = 10^{15}$ (5 run) và hoàn thiện $C = 3\times 10^{15}$ (5 run), sai số ngoại suy phân bổ tối ưu tại $C = 10^{16}$ giảm mạnh từ `+34.59%` xuống còn **$-3.13\%$** cho $N_{\text{opt}}$ và **$+3.23\%$** cho $D_{\text{opt}}$, đồng thời loss tối ưu chỉ lệch `+2.01%`. Điều này cho thấy các ngân sách trung gian đóng vai trò then chốt giúp tách bạch độ cong của hai thành phần $A/N^\alpha$ và $B/D^\beta$.
-2. **Ảnh hưởng của vùng thiếu dữ liệu cực đoan (`S8` / Mini-Gopher) lên $R^2$:** Với 24/24 run, giá trị $R^2 = 0.9153$ ($\text{RMSE} = 0.2147$) thấp hơn mức $0.9976$ ở tập 13 run trước đó chủ yếu do xuất hiện các cấu hình bị *under-trained* rất nặng ở rìa phải (như `C1e16_S8` với $0.62$ token/tham số, loss `2.4670`; `C3e15_S7` và `C1e15_S6` có ít bước tối ưu). Hàm Huber ($\delta = 10^{-3}$) đã chủ động giảm trọng số của các ngoại lệ này để giữ bề mặt khớp cực kỳ chính xác quanh thung lũng tối ưu (sai số ở `C1e16_S4`–`S7` chỉ từ `0.05%` đến `0.26%` trên full fit).
-3. **Vị trí của nghiệm thực nghiệm giữa Chinchilla và Kaplan:** Trên TinyStories (`vocab=4096`), Approach 3 cho $a = 0.6242$ (`eval`) và $a = 0.6002$ (`train`), nhất quán với Approach 2 IsoFLOP ($a \approx 0.570$–$0.571$) và nằm giữa Chinchilla ($0.46$) với Kaplan ($0.73$). Sự dịch chuyển $a > 0.50$ phản ánh đặc thù mô hình cỡ nhỏ (`N_total` chứa tỉ trọng embedding lớn) và entropy thấp của TinyStories ($E \approx 1.28$, $\beta \approx 0.88$). Đáng chú ý, tại $C = 10^{16}$ FLOPs, cả hai phương pháp thực nghiệm đều hội tụ gần quy tắc kinh nghiệm của Chinchilla: Approach 3 (`eval`) đề xuất $N_{\text{opt}} \approx 8.88\text{M}$ với tỉ lệ **$D/N \approx 21.14$** tokens/parameter (so với `23.08`–`23.32` của IsoFLOP).
+2. **Ảnh hưởng của vùng thiếu dữ liệu cực đoan (`S8` / Mini-Gopher) lên $R^2$:** Với 24 run chính, giá trị $R^2 = 0.9064$ ($\text{RMSE} = 0.2238$) thấp hơn mức $0.9976$ ở tập 13 run trước đó; điểm `C1e16_S8` có $D/N = 0.62$ và loss `2.6078`, làm tăng sai số ở rìa phải. Các lỗi dự báo ngoại suy của `C1e16_S4`–`S7` đều dưới `2.20%`, trong khi S8 sai lệch lớn hơn nhiều. Đây là dấu hiệu mô hình hóa thiếu tốt cấu hình cực đoan, không nên diễn giải fit là chính xác đồng đều trên mọi điểm.
+3. **Vị trí của nghiệm thực nghiệm giữa Chinchilla và Kaplan:** Trên TinyStories (`vocab=4096`), Approach 3 cho $a = 0.6118$ (`eval`) và $a = 0.6001$ (`train`), nhất quán với Approach 2 IsoFLOP ($a \approx 0.568$–$0.569$) và nằm giữa Chinchilla ($0.46$) với Kaplan ($0.73$). Sự dịch chuyển $a > 0.50$ phản ánh đặc thù mô hình cỡ nhỏ (`N_total` chứa tỉ trọng embedding lớn) và entropy thấp của TinyStories ($E \approx 1.31$, $\beta \approx 0.89$). Đáng chú ý, tại $C = 10^{16}$ FLOPs, hai phương pháp thực nghiệm đề xuất khoảng 8.43–8.62M tham số với tỉ lệ **$D/N \approx 22.4$–$23.4$** tokens/parameter.
 
 ---
 
@@ -137,8 +137,8 @@ Khi chỉ huấn luyện bộ khớp trên **19 run** có $C < 10^{16}$ (phủ �
 
 Mảng C đã hoàn thiện toàn bộ quy trình lý thuyết và thực nghiệm trên đủ **24/24 run** cho **Approach 3**:
 - Tái lập chính xác L0 từ Hoffmann et al. (2022) và khôi phục tham số trên dữ liệu tổng hợp với sai số $< 0.15\%$.
-- Khớp bề mặt tổn thất $\hat{L}(N, D)$ trên toàn bộ 24/24 run thực nghiệm (`E=1.2815, A=926.96, B=2241983.42, alpha=0.5303, beta=0.8810`, suy ra `a=0.6242, b=0.3758`, `R²=0.9153`), xuất biểu đồ contour 300 DPI [fig_approach3_contour.png](../figures/fig_approach3_contour.png).
-- Kiểm định ngoại suy C6 ($C < 10^{16} \rightarrow C = 10^{16}$) đạt sai số phân bổ tối ưu chỉ **$-3.13\%$** ($N_{\text{opt}}$) và **$+3.23\%$** ($D_{\text{opt}}$); hoàn thiện bảng đối chiếu 3 nguồn C7, hàm calculator `predict_optimal_allocation(C_flops)` và vượt qua 12/12 unit test trong `analysis/test_parametric.py`.
+- Khớp bề mặt tổn thất $\hat{L}(N, D)$ trên 24 run chính (`E=1.3096, A=1390.20, B=2467391.81, alpha=0.5631, beta=0.8873`, suy ra `a=0.6118, b=0.3882`, `R²=0.9064`), xuất biểu đồ contour 300 DPI [fig_approach3_contour.png](../figures/fig_approach3_contour.png).
+- Kiểm định ngoại suy C6 ($C < 10^{16} \rightarrow C = 10^{16}$) cho sai khác phân bổ tối ưu **$-1.95\%$** ($N_{\text{opt}}$) và **$+1.99\%$** ($D_{\text{opt}}$); hoàn thiện bảng đối chiếu 3 nguồn C7, hàm calculator `predict_optimal_allocation(C_flops)` và vượt qua 12/12 unit test trong `analysis/test_parametric.py`.
 
 ---
 

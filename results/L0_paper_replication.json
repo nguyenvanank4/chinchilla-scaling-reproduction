@@ -3,7 +3,7 @@
     "task": "L0 Paper Replication - Hoffmann et al. (2022) Chinchilla",
     "paper_reference": "Hoffmann et al. (2022), arXiv:2203.15556",
     "compute_approximation": "C = 6 * N * D",
-    "generated_at_utc": "2026-12-05T15:38:48.509478+00:00"
+    "generated_at_utc": "2026-12-11T09:19:52.859549+00:00"
   },
   "eq10_params": {
     "E": 1.69,
