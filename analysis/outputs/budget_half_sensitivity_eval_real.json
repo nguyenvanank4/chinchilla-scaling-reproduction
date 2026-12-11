@@ -1,0 +1,41 @@
+{
+  "split_budget": 1000000000000000.0,
+  "low": {
+    "C_min": 100000000000000.0,
+    "C_max": 300000000000000.0,
+    "n_budgets": 2,
+    "budgets": [
+      100000000000000.0,
+      300000000000000.0
+    ],
+    "a": 0.38749238466023006,
+    "b": 0.6125076153397633,
+    "N_prefactor": 2.466240451494217,
+    "D_prefactor": 0.06757924458084631,
+    "mean_tokens_per_parameter": 44.1550090043886,
+    "N_R2": 1.0,
+    "D_R2": 1.0
+  },
+  "high": {
+    "C_min": 1000000000000000.0,
+    "C_max": 1e+16,
+    "n_budgets": 3,
+    "budgets": [
+      1000000000000000.0,
+      3000000000000000.0,
+      1e+16
+    ],
+    "a": 0.5982037906313764,
+    "b": 0.4017962093686139,
+    "N_prefactor": 0.002301822304778588,
+    "D_prefactor": 72.40640005995371,
+    "mean_tokens_per_parameter": 29.030364609992592,
+    "N_R2": 0.9985507444295052,
+    "D_R2": 0.9967932391471981
+  },
+  "delta_high_minus_low": {
+    "a": 0.21071140597114635,
+    "b": -0.2107114059711494
+  },
+  "interpretation": "Descriptive split-sample sensitivity only; the low side has two budgets and these fits do not establish statistical curvature."
+}
