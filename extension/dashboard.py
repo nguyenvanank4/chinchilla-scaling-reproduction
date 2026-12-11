@@ -489,6 +489,68 @@ def render_main_story_tab() -> None:
     st.subheader("Kết luận từ số liệu")
     st.info(conclusion["text"])
 
+    st.subheader("Giới hạn và cách đọc")
+    if paper_record is not None and records:
+        best_record = min(records, key=lambda row: row["eval_loss"])
+        loss_gap = float(paper_record["eval_loss"]) - float(best_record["eval_loss"])
+        st.write(
+            f"Ở lát cắt này, đáy quan sát nằm quanh vùng N từ "
+            f"{fmt_vi(paper_record['N'], nd=0)} (vai gần N_opt) đến "
+            f"{fmt_vi(best_record['N'], nd=0)} ({best_record['run_id']}); "
+            f"run có loss thấp nhất thấp hơn vai gần N_opt "
+            f"{fmt_vi(abs(loss_gap), nd=4)}."
+        )
+    seed_rows = []
+    model_seed_sets: dict[str, set[int]] = {}
+    for row in records:
+        model_seed_sets.setdefault(row["model"], set()).add(row["seed"])
+    for model_name, seeds_for_model in sorted(model_seed_sets.items()):
+        seed_rows.append({
+            "Mô hình": model_name,
+            "Seed có log": ", ".join(
+                fmt_vi(seed_value, nd=0) for seed_value in sorted(seeds_for_model)
+            ),
+            "Số seed": fmt_vi(len(seeds_for_model), nd=0),
+        })
+    if seed_rows:
+        st.dataframe(pd.DataFrame(seed_rows), hide_index=True, width="stretch")
+    st.caption("Phần lớn run chỉ có một seed.")
+
+    paper_for_seeds = roles["paper"]
+    if paper_for_seeds is not None:
+        paper_seed_stats = logic.run_loss_stats(BUDGET, paper_for_seeds["model"])
+        for model_name, seeds_for_model in model_seed_sets.items():
+            if len(seeds_for_model) <= 1 or model_name == paper_for_seeds["model"]:
+                continue
+            comparison_stats = logic.run_loss_stats(BUDGET, model_name)
+            assessment = logic.seed_comparison_assessment(
+                {**paper_seed_stats, "model": paper_for_seeds["model"]},
+                {**comparison_stats, "model": model_name},
+                None,
+            )
+            if assessment["warning"]:
+                st.warning(
+                    f"Đối chiếu seed với {model_name}: chênh loss "
+                    f"{fmt_vi(assessment['gap'], nd=6)} nhỏ hơn độ lệch chuẩn "
+                    f"{fmt_vi(assessment['spread'], nd=6)}; kết quả còn chưa chắc."
+                )
+            elif assessment["single_seed_note"]:
+                st.caption(
+                    f"Đối chiếu seed với {model_name}: vai {paper_for_seeds['model']} "
+                    f"mới có một seed; chênh trung bình "
+                    f"{fmt_vi(assessment['gap'], nd=6)}; độ lệch chuẩn seed của "
+                    f"{model_name} là {fmt_vi(assessment['spread'], nd=6)}."
+                )
+
+    st.write(
+        "N_opt được fit từ loss validation; D2 lấy từ validation đã loại truyện "
+        "trùng train nên không độc lập hoàn toàn với bước chọn N_opt."
+    )
+    st.write(
+        "Đây là mô hình nhỏ trên TinyStories; không suy ra kết quả trực tiếp cho LLM lớn."
+    )
+    st.write("Truyện sinh ra chỉ để minh họa; kết luận dựa trên loss.")
+
 
 main_tab, details_tab = st.tabs(["Câu chuyện chính", "Chi tiết"])
 with main_tab:

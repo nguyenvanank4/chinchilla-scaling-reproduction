@@ -53,3 +53,14 @@
 - **Git status rút gọn:** nhánh `demo-1e15`; code/test/docs/log của Bước 4 là các thay đổi duy nhất thuộc bước này; file untracked có từ trước không stage.
 - **Sai lệch tài liệu/dữ liệu:** kết luận sinh từ JSON và D2 thật: S3 có loss validation thấp hơn S2/S5, nhưng S4 (seed 0 và 17) vẫn thấp hơn S3; câu cuối của giao diện nêu rõ cả hai run S4. Không có SAI LỆCH số liệu mới.
 - **Quyết định:** giữ 120 token làm giới hạn hiện tại vì đo CPU 2,12 giây sau khi nạp model; ngưỡng tự giảm 20 giây và các mức dự phòng được ghi trong README.
+
+## Bước 5 — Giới hạn trên màn hình
+
+- **File đã sửa:** `extension/dashboard.py`, `tests/test_dashboard_ui.py`, mục này trong WORK_LOG.
+- **Thay đổi:** thêm vùng N quanh đáy dựa trên vai paper và run loss thấp nhất; bảng seed theo model; dòng cố định "Phần lớn run chỉ có một seed."; ghi rõ quan hệ giữa N_opt/D2, giới hạn TinyStories và truyện minh họa. Với S4 nhiều seed, gọi `seed_comparison_assessment` và hiển thị độ lệch đã định dạng Việt.
+- **Lệnh và kết quả:** `CUDA_VISIBLE_DEVICES="" python -m pytest tests/test_demo_logic.py tests/test_dashboard_ui.py tests/test_dashboard_logic.py -q` (**24 passed**, 1 cảnh báo deprecation). Xác nhận S4 có seed 0/17; gap trung bình S3/S4 là 0,00905, spread S4 là 0,0027577164, assessment ghi khoảng cách lớn hơn 3,28 lần spread (không phát cảnh báo bất định).
+- **Cổng kiểm tra:** AppTest tìm thấy đủ năm giới hạn; hai N hiển thị khớp JSON (1.703.936 và 3.440.640); test UI và regression PASS.
+- **Bất biến:** `results/`, `analysis/outputs/`, tokenizer và `data/tinystories/` không đổi; ignore rules PASS.
+- **Git status rút gọn:** nhánh `demo-1e15`; cập nhật dashboard/test/WORK_LOG của bước này; file ngoài scope vẫn không stage.
+- **Sai lệch tài liệu/dữ liệu:** run loss thấp nhất là `C1e15_S4_seed17`, N=3.440.640, loss=1,9577; thấp hơn S3 (1,9687) 0,0110. S4 seed 0 cũng thấp hơn S3 0,0071. Đáy vì vậy mô tả thành vùng, không phải S3 tốt nhất tuyệt đối.
+- **Quyết định:** giữ cảnh báo một-seed cố định và dùng assessment hiện có khi có nhiều seed; không suy rộng sang LLM lớn.

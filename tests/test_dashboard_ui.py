@@ -28,6 +28,7 @@ def test_main_story_tab_renders_live_1e15_roles_in_vietnamese_format():
         item.value for item in app.subheader
     ]
     assert "Kết luận từ số liệu" in [item.value for item in app.subheader]
+    assert "Giới hạn và cách đọc" in [item.value for item in app.subheader]
 
     roles = logic.pick_roles(1e15, seed=0)
     n_values = [
@@ -42,6 +43,21 @@ def test_main_story_tab_renders_live_1e15_roles_in_vietnamese_format():
         assert fmt_vi(record["N"], nd=0) in n_values
         assert fmt_vi(record["eval_loss"], nd=4) in loss_values
         assert f"{record['eval_loss']:.4f}" not in loss_values
+
+    paper = roles["paper"]
+    best = min(logic.find_completed_runs(1e15), key=lambda row: row["eval_loss"])
+    markdown_values = [item.value for item in app.markdown]
+    assert any(
+        fmt_vi(paper["N"], nd=0) in value
+        and fmt_vi(best["N"], nd=0) in value
+        for value in markdown_values
+    )
+    assert any("N_opt được fit từ loss validation" in value for value in markdown_values)
+    assert any("không suy ra kết quả trực tiếp cho LLM lớn" in value for value in markdown_values)
+    assert any("Truyện sinh ra chỉ để minh họa" in value for value in markdown_values)
+    assert "Phần lớn run chỉ có một seed." in [
+        item.value for item in app.caption
+    ]
 
 
 def test_main_story_generation_uses_cpu_and_shows_measured_runtime():
