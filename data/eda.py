@@ -1,5 +1,5 @@
 """EDA cho TinyStories đã tokenize. Chạy sau prepare.py từ thư mục gốc:
-    python team_a/data/eda.py --data_dir team_a/data/tinystories --out_dir figures
+    python data/eda.py --data_dir data/tinystories --out_dir figures
 Xuất: figures/eda_*.png, figures/eda_stats.json và in bảng tóm tắt (dán vào Methods 2.1 / Appendix).
 Không cần dữ liệu có nhãn nên không có phần 'mất cân bằng lớp'; thay bằng phân phối độ dài và tần suất token."""
 import argparse, json, os
