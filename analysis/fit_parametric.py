@@ -401,7 +401,11 @@ def load_real_records(
 
     records: list[dict[str, Any]] = []
     for json_path in sorted(results_dir.glob("C*.json")):
-        if json_path.name.startswith("L0_") or json_path.name in IGNORED_RESULT_FILENAMES:
+        if (
+            json_path.name.startswith("L0_")
+            or json_path.name in IGNORED_RESULT_FILENAMES
+            or "_seed" in json_path.stem
+        ):
             continue
 
         with json_path.open("r", encoding="utf-8") as f:

@@ -166,10 +166,10 @@ Tất cả 24 log đều qua kiểm tra schema và compute; không còn ô nào 
 
 | Phân tích | Kết quả |
 |---|---|
-| IsoFLOP, smoothed training loss | `a=0.5700`, `b=0.4300`; 10–90% subset-bootstrap: `a=[0.5539, 0.6150]`, `b=[0.3850, 0.4461]` |
-| IsoFLOP, validation-loss sensitivity | `a=0.5707`, `b=0.4293` |
-| IsoFLOP low/high compute fits | Train `a: 0.3699 -> 0.6080`; validation `a: 0.3875 -> 0.5982`. Mô tả độ nhạy, chưa phải kiểm định curvature |
-| Parametric Approach 3 | `a=0.6242`, `b=0.3758` trên validation loss; ngoại suy `N_opt`/`D_opt` sai khác `-3.13%`/`+3.23%` so với full fit |
+| IsoFLOP, smoothed training loss | `a=0.5682`, `b=0.4318`; 10–90% subset-bootstrap: `a=[0.5527, 0.6102]`, `b=[0.3898, 0.4473]` |
+| IsoFLOP, validation-loss sensitivity | `a=0.5687`, `b=0.4313` |
+| IsoFLOP low/high compute fits | Train `a: 0.3854 -> 0.6076`; validation `a: 0.4022 -> 0.5977`. Mô tả độ nhạy, chưa phải kiểm định curvature |
+| Parametric Approach 3 | `a=0.6118`, `b=0.3882` trên validation loss; ngoại suy `N_opt`/`D_opt` sai khác `-1.95%`/`+1.99%` so với full fit |
 | A7 fixed horizon | Cả bốn so sánh S2–S5 đều có loss thấp hơn tại cùng số token; warm-up khác nhau nên không cô lập riêng ảnh hưởng horizon |
 
 ## 6. Tái tạo bảng và hình
@@ -220,6 +220,8 @@ python -m streamlit run app.py --server.headless true --server.port 8501
 `EXPANDED_PLAN` bổ sung các ngân sách `6e14`, `6e15` và các mô hình trung gian `S4b`, `S5b`. Nó không được mặc định dùng trong `PLAN`, vì mục đích là giữ lưới 24 run ban đầu có thể đối chiếu.
 
 `team_a/src/sensitivity.py` ghi kế hoạch sweep và run ID theo LR, warm-up, weight decay và seed. `team_a/src/run_grid.py --seeds` thêm hậu tố `_seedX` khi chạy nhiều seed để tránh ghi đè JSON.
+
+Các pipeline phân tích B/C mặc định chỉ dùng 24 run trong lưới chính; JSON có `_seed` được để riêng nhằm tránh làm một số cấu hình có trọng số cao hơn trong fit. Bốn run seed 17 hiện có được so sánh riêng với seed 0 trong `report/member_b_isoflop.md`.
 
 Dashboard lọc checkpoint theo cùng compute budget và seed, cho nhập prompt mở đầu rồi hiển thị phần truyện mỗi GPT sinh ra. Bảng loss validation và N/D cùng IsoFLOP `N_opt` cung cấp căn cứ định lượng; chất lượng một mẫu sinh ngẫu nhiên không chứng minh tính compute-optimal. Các mô hình chỉ train TinyStories, không phải chatbot hỏi-đáp.
 

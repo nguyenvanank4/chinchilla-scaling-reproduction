@@ -147,10 +147,12 @@ class FitParametricTests(unittest.TestCase):
             tmp_path = Path(tmpdir)
             run1 = _make_schema1_run("C1e14_S1", "S1", 458752, 196608, 36339712, 1e14, 2.6893, 2.6765)
             run2 = _make_schema1_run("C1e14_S2", "S2", 835584, 442368, 19955712, 1e14, 2.7717, 2.7548)
+            run_seed = _make_schema1_run("C1e14_S1_seed17", "S1", 458752, 196608, 36339712, 1e14, 2.6800, 2.6700)
             syn_run = _make_schema1_run("C1e14_S9", "S9", 1000000, 500000, 16666667, 1e14, 2.9, 2.85, synthetic=True)
 
             (tmp_path / "C1e14_S1.json").write_text(json.dumps(run1), encoding="utf-8")
             (tmp_path / "C1e14_S2.json").write_text(json.dumps(run2), encoding="utf-8")
+            (tmp_path / "C1e14_S1_seed17.json").write_text(json.dumps(run_seed), encoding="utf-8")
             (tmp_path / "C1e14_S9.json").write_text(json.dumps(syn_run), encoding="utf-8")
             (tmp_path / "L0_paper_replication.json").write_text(json.dumps({"eq10_params": EQ10_PARAMS}), encoding="utf-8")
             (tmp_path / "approach3_fit_params.json").write_text(json.dumps(EQ10_PARAMS), encoding="utf-8")
@@ -168,12 +170,17 @@ class FitParametricTests(unittest.TestCase):
 
             records_with_syn = load_real_records(tmp_path, include_synthetic=True)
             self.assertEqual(len(records_with_syn), 3)
+            self.assertNotIn("C1e14_S1_seed17.json", [record["source_file"] for record in records_with_syn])
 
     def test_real_results_dir_loads_all_run_records(self) -> None:
         results_dir = PROJECT_ROOT / "results"
         n_arr, d_arr, l_arr, files = load_real_results(results_dir)
-        expected_files = sorted(path.name for path in results_dir.glob("C*e*_S*.json"))
-        self.assertGreaterEqual(len(files), 24)
+        expected_files = sorted(
+            path.name
+            for path in results_dir.glob("C*e*_S*.json")
+            if "_seed" not in path.stem
+        )
+        self.assertEqual(len(files), 24)
         self.assertEqual(set(files), set(expected_files))
         self.assertEqual(len(files), len(expected_files))
         self.assertEqual(len(n_arr), len(files))

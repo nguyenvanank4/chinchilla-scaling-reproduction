@@ -131,6 +131,7 @@ def result_paths(input_path: Path, pattern: str = "*.json") -> list[Path]:
         for path in input_path.glob(pattern)
         if path.is_file()
         and path.name.startswith("C")
+        and "_seed" not in path.stem
         and not path.name.startswith(NON_RUN_PREFIXES)
     )
 
