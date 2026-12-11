@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from analysis.bootstrap import bootstrap_exponents, regress_exponents
 from analysis.common import load_runs, result_paths
 from analysis.fit_budget_halves import fit_budget_halves
-from analysis.isoflop_fit import fit_profiles
+from analysis.isoflop_fit import _group_by_budget, fit_profiles, main as isoflop_main
 from analysis.synthetic import generate_runs
 
 
@@ -101,6 +101,43 @@ class AnalysisTests(unittest.TestCase):
         self.assertAlmostEqual(result["low"]["a"], 0.5)
         self.assertAlmostEqual(result["high"]["a"], 0.7)
         self.assertAlmostEqual(result["delta_high_minus_low"]["a"], 0.2)
+
+    def test_appendix_f_validation_and_budget_grouping(self):
+        run = generate_runs(seed=1, noise_fraction=0)[0]
+        run["compute"]["C_flops_appendix_f"] = run["compute"]["C_flops_6ND"] * 1.5
+        run["compute"]["appendix_f_over_6ND"] = 1.8  # mismatch > 1e-3
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "C1e14_S1.json"
+            path.write_text(json.dumps(run), encoding="utf-8")
+            row = load_runs([path], include_synthetic=True)[0]
+        self.assertFalse(row["valid"])
+        self.assertTrue(any("appendix_f_over_6ND" in error for error in row["validation_errors"]))
+
+        grouped = _group_by_budget(
+            [
+                {"C_target": 1.00e14, "N_total": 100, "eval_loss": 2.5},
+                {"C_target": 1.04e14, "N_total": 200, "eval_loss": 2.4},
+                {"C_target": 1.80e14, "N_total": 300, "eval_loss": 2.3},
+            ],
+            rel_tol=0.05,
+        )
+        self.assertEqual(len(grouped), 2)
+        self.assertEqual(len(grouped[0][1]), 2)
+        self.assertEqual(len(grouped[1][1]), 1)
+
+    def test_appendix_f_cli_rejects_missing_field(self):
+        run = generate_runs(seed=1, noise_fraction=0)[0]
+        run["synthetic"] = False
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "C1e14_S1.json").write_text(json.dumps(run), encoding="utf-8")
+            old_argv = sys.argv
+            try:
+                sys.argv = ["isoflop_fit.py", "--input", str(root), "--output-dir", str(root / "out"), "--compute-accounting", "appendix-f"]
+                with self.assertRaises(ValueError):
+                    isoflop_main()
+            finally:
+                sys.argv = old_argv
 
 
 if __name__ == "__main__":

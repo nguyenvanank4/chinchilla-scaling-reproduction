@@ -113,6 +113,15 @@ def load_runs(paths: list[Path], include_synthetic: bool = False) -> list[dict[s
                 errors.append("C_flops_6ND does not match 6*N_total*D_tokens")
             if actual_c and row["C_target"] and abs(actual_c - row["C_target"]) / row["C_target"] > 0.05:
                 errors.append("actual compute differs from C_target by more than 5%")
+            if row["C_flops_appendix_f"] != 0 or row["appendix_f_over_6ND"] != 0:
+                if row["C_flops_appendix_f"] <= 0:
+                    errors.append("missing or non-positive C_flops_appendix_f")
+                elif row["appendix_f_over_6ND"] < 0:
+                    errors.append("non-positive appendix_f_over_6ND")
+                elif actual_c and row["appendix_f_over_6ND"] > 0:
+                    observed_ratio = row["C_flops_appendix_f"] / actual_c
+                    if abs(observed_ratio - row["appendix_f_over_6ND"]) / row["appendix_f_over_6ND"] > 1e-3:
+                        errors.append("appendix_f_over_6ND does not match C_flops_appendix_f / (6*N_total*D_tokens)")
             if row["train_loss"] is None and row["eval_loss"] is None:
                 errors.append("missing train and evaluation losses")
             row["validation_errors"] = errors

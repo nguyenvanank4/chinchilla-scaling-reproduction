@@ -94,6 +94,44 @@ def _extract_param_dict(payload: dict[str, Any]) -> dict[str, float]:
     }
 
 
+def _fit_matches_records(
+    fit_json: Any,
+    records: list[dict[str, Any]],
+    loss_type: str,
+    param_type: str,
+) -> bool:
+    """Return True only when cached approach3_fit_params matches exact mode and all record values."""
+    if not isinstance(fit_json, dict):
+        return False
+    meta = fit_json.get("metadata")
+    if not isinstance(meta, dict):
+        return False
+    if (
+        meta.get("loss_type") != loss_type
+        or meta.get("param_type") != param_type
+        or int(fit_json.get("num_points", -1)) != len(records)
+    ):
+        return False
+    cached_points = fit_json.get("data_points")
+    if not isinstance(cached_points, list) or len(cached_points) != len(records):
+        return False
+    cached_sorted = sorted(cached_points, key=lambda item: str(item.get("run_id", "")))
+    records_sorted = sorted(records, key=lambda item: str(item.get("run_id", "")))
+    for cached, current in zip(cached_sorted, records_sorted):
+        if str(cached.get("run_id", "")) != str(current.get("run_id", "")):
+            return False
+        try:
+            if not (
+                math.isclose(float(cached["N"]), float(current["N"]), rel_tol=1e-9, abs_tol=1e-9)
+                and math.isclose(float(cached["D_tokens"]), float(current["D_tokens"]), rel_tol=1e-9, abs_tol=1e-9)
+                and math.isclose(float(cached["observed_loss"]), float(current["L"]), rel_tol=1e-9, abs_tol=1e-9)
+            ):
+                return False
+        except (KeyError, TypeError, ValueError):
+            return False
+    return True
+
+
 def _load_default_params(results_dir: Path | None = None) -> dict[str, float]:
     root_results = results_dir if results_dir is not None else (DEFAULT_PROJECT_ROOT / "results")
     fit_json = _read_json_if_exists(root_results / "approach3_fit_params.json")
@@ -207,6 +245,11 @@ def plot_approach3_contour(
     ax.clabel(cs, inline=True, fontsize=7.5, fmt="%.2f")
 
     # IsoFLOP lines: log10(D) = log10(C / 6) - log10(N)
+    iso_label = (
+        "IsoFLOP curves ($C = 6ND$)"
+        if param_type == "total"
+        else r"IsoFLOP approx ($C = 6 N_{\mathrm{nonembed}} D$)"
+    )
     x_line = np.linspace(x_min, x_max, 200)
     for idx, c_budget in enumerate(unique_budgets):
         y_iso = math.log10(c_budget / 6.0) - x_line
@@ -220,7 +263,7 @@ def plot_approach3_contour(
             linewidth=1.1,
             color="#e2e8f0",
             alpha=0.85,
-            label="IsoFLOP curves ($C = 6ND$)" if idx == 0 else None,
+            label=iso_label if idx == 0 else None,
         )
         # Annotate budget near the left-most visible point along the IsoFLOP line
         visible_idx = np.where(mask)[0]
@@ -799,6 +842,11 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Duong dan luu file JSON so sanh 3 nguon.",
     )
+    parser.add_argument(
+        "--refit",
+        action="store_true",
+        help="Bo qua cache approach3_fit_params.json va khop lai truc tiep tu results/.",
+    )
     return parser.parse_args()
 
 
@@ -857,15 +905,9 @@ def main() -> None:
                 f"Khong du du lieu thuc nghiem trong '{results_dir}' (can >= 5 diem, tim thay {len(records)})."
             )
 
-        # Reuse approach3_fit_params.json if its metadata matches the requested mode, else fit fresh
+        # Reuse approach3_fit_params.json only if mode and all run records match exactly
         fit_json = _read_json_if_exists(results_dir / "approach3_fit_params.json")
-        meta = fit_json.get("metadata", {}) if isinstance(fit_json, dict) else {}
-        if (
-            isinstance(fit_json, dict)
-            and meta.get("loss_type") == args.loss_type
-            and meta.get("param_type") == args.param_type
-            and int(fit_json.get("num_points", -1)) == len(records)
-        ):
+        if not args.refit and _fit_matches_records(fit_json, records, args.loss_type, args.param_type):
             fitted = {
                 **_extract_param_dict(fit_json),
                 "a": float(fit_json["a"]),
@@ -880,6 +922,11 @@ def main() -> None:
                 [float(r["D_tokens"]) for r in records],
                 [float(r["L"]) for r in records],
                 delta=DEFAULT_HUBER_DELTA,
+            )
+        if args.param_type == "nonembed":
+            print(
+                "Note: --param-type nonembed uses the 6 * N_nonembed * D approximation "
+                "for IsoFLOP curves and optimal allocation."
             )
 
         figure_path = (
