@@ -20,3 +20,14 @@
 - **Git status rút gọn:** nhánh `demo-1e15`; chỉ có cập nhật WORK_LOG của bước này cùng các file không track có từ trước.
 - **Sai lệch tài liệu/dữ liệu:** không có sai lệch mới; dữ liệu Bước 0 đã ghi S4 có eval loss thấp hơn S3, nhưng việc chọn vai vẫn tuân theo N/N_opt và đủ checkpoint.
 - **Quyết định:** bỏ qua toàn bộ train/copy; dùng checkpoint hiện có. Không cần thêm việc GPU cho con người.
+
+## Bước 2 — D2 trên holdout
+
+- **File đã sửa:** `extension/run_d2.py`, mục này trong `extension/WORK_LOG.md`; `extension/cache/d2_metrics.json` được cập nhật bởi API hiện có và bị ignore cục bộ.
+- **Lệnh và kết quả:** `CUDA_VISIBLE_DEVICES="" python extension/run_d2.py` chạy trên CPU; không chạy `--build-cache` vì `eval_200.json` đã có đủ 200 ví dụ. Cache trước đó không có khóa khớp hash checkpoint hiện tại cho ba vai nên lần đầu tính lại và lưu; lần chạy kế tiếp cho kết quả giống hệt, và assertion cấm gọi `load_model` xác nhận dùng cache.
+- **Cổng kiểm tra:** 200 loss cho từng vai PASS; `load_cached_eval_metrics` đọc đủ các vector PASS; summary/Wilson PASS; thứ tự D2 trung bình và validation loss khớp (S3, S2, S5) PASS; lần cache-only giống kết quả đầu PASS.
+- **D2 đo được:** S3 so S2: S3 thắng 166/200 (83%), Wilson 95% [0,771841; 0,875721], mean loss S3 1,9649949822 so với S2 2,0730681291, paired delta (S2−S3) 0,1080731469. S3 so S5: thắng 191/200 (95,5%), Wilson [0,916703; 0,976147], mean loss S3 1,9649949822 so với S5 2,2038059431, paired delta (S5−S3) 0,2388109609. Thắng nghĩa là loss của S3 thấp hơn trên từng truyện.
+- **Bất biến:** `results/`, `analysis/outputs/`, tokenizer và `data/tinystories/` không đổi; cache D2 nằm ngoài protected paths và được ignore; các kiểm tra khác PASS.
+- **Git status rút gọn:** nhánh `demo-1e15`; `extension/run_d2.py` mới và cập nhật WORK_LOG; file cache D2 không xuất hiện trong status.
+- **Sai lệch tài liệu/dữ liệu:** D2 trung bình giữ cùng thứ tự validation: S3 tốt hơn S2, S2 tốt hơn S5. Không có SAI LỆCH so với các mốc S2/S3/S5; phép đo không bao gồm S4 vì cặp D2 yêu cầu chỉ S3–S2 và S3–S5.
+- **Quyết định:** giữ nguyên dữ liệu D2 đo được, không chỉnh sửa log huấn luyện; dùng cache hiện tại cho các bước UI.
