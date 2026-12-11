@@ -335,6 +335,12 @@ def _extract_schema1_record(
         c_flops_6nd = compute_flops_6nd(n_total, d_tokens)
     if c_target is None:
         c_target = c_flops_6nd if c_flops_6nd is not None else compute_flops_6nd(n_selected, d_tokens)
+    if n_total is not None:
+        expected_6nd = compute_flops_6nd(n_total, d_tokens)
+        if c_flops_6nd is not None and abs(expected_6nd - c_flops_6nd) / expected_6nd > 1e-3:
+            return None
+        if abs(expected_6nd - c_target) / c_target > 0.05:
+            return None
 
     return {
         "run_id": str(item.get("run_id") or Path(source_name).stem),
@@ -400,9 +406,11 @@ def load_real_records(
         return []
 
     records: list[dict[str, Any]] = []
+    seen_run_ids: dict[str, str] = {}
     for json_path in sorted(results_dir.glob("C*.json")):
         if (
-            json_path.name.startswith("L0_")
+            not json_path.name.startswith("C")
+            or json_path.name.startswith("L0_")
             or json_path.name in IGNORED_RESULT_FILENAMES
             or "_seed" in json_path.stem
         ):
@@ -452,6 +460,11 @@ def load_real_records(
                 }
             if rec["synthetic"] and not include_synthetic:
                 continue
+            run_id = str(rec["run_id"])
+            previous = seen_run_ids.get(run_id)
+            if previous is not None:
+                raise ValueError(f"Duplicate run_id {run_id!r} in {previous!r} and {json_path.name!r}.")
+            seen_run_ids[run_id] = json_path.name
             records.append(rec)
 
     records.sort(key=lambda r: (float(r["C_target"]), float(r["N"])))

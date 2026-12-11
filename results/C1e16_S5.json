@@ -24,6 +24,8 @@
   "compute": {
     "C_target": 1e+16,
     "C_flops_6ND": 9999302340378624,
+    "C_flops_appendix_f": 1.288972567314432e+16,
+    "appendix_f_over_6ND": 1.2890625,
     "D_tokens": 227049472,
     "steps": 6929,
     "batch_tokens": 32768,

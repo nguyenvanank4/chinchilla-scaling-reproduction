@@ -7,6 +7,7 @@ Covers `analysis/paper_replication.py`, `analysis/fit_parametric.py`, and
 
 from __future__ import annotations
 
+import csv
 import json
 import math
 import sys
@@ -33,6 +34,7 @@ from analysis.paper_replication import (
     predict_loss,
 )
 from analysis.predict import (
+    _fit_matches_records,
     _synthetic_records,
     build_3_source_comparison,
     plot_approach3_contour,
@@ -196,6 +198,21 @@ class FitParametricTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             fit_parametric_loss([1e6, 2e6, 3e6, 4e6, -5.0], [1e7, 1e7, 1e7, 1e7, 1e7], [2.5, 2.4, 2.3, 2.2, 2.1])
 
+    def test_loader_rejects_duplicate_run_id_and_bad_compute(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir)
+            run_ok = _make_schema1_run("C1e14_S1", "S1", 458752, 196608, 36339712, 1e14, 2.6893, 2.6765)
+            run_bad = _make_schema1_run("C1e14_S2", "S2", 835584, 442368, 19955712, 1e14, 2.7717, 2.7548)
+            run_bad["compute"]["C_flops_6ND"] *= 1.1
+            (tmp_path / "C1e14_S1.json").write_text(json.dumps(run_ok), encoding="utf-8")
+            (tmp_path / "C1e14_S2.json").write_text(json.dumps(run_bad), encoding="utf-8")
+            records = load_real_records(tmp_path)
+            self.assertEqual([r["run_id"] for r in records], ["C1e14_S1"])
+
+            (tmp_path / "C1e14_S1_copy.json").write_text(json.dumps(run_ok), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_real_records(tmp_path)
+
 
 class PredictTests(unittest.TestCase):
     def test_predict_optimal_allocation_calculator(self) -> None:
@@ -260,6 +277,43 @@ class PredictTests(unittest.TestCase):
             self.assertIn(key, comp)
         self.assertTrue(len(comp["calculator_examples"]) >= 5)
         self.assertTrue(math.isfinite(comp["source_3_parametric"]["primary"]["a"]))
+
+    def test_stale_fit_cache_detection(self) -> None:
+        records = load_real_records(PROJECT_ROOT / "results", loss_type="eval", param_type="total")
+        fit_json = json.loads((PROJECT_ROOT / "results" / "approach3_fit_params.json").read_text(encoding="utf-8"))
+        self.assertTrue(_fit_matches_records(fit_json, records, "eval", "total"))
+
+        mutated = [dict(r) for r in records]
+        mutated[0]["L"] = float(mutated[0]["L"]) + 0.01
+        self.assertFalse(_fit_matches_records(fit_json, mutated, "eval", "total"))
+
+    def test_real_repo_data_consistency(self) -> None:
+        records = load_real_records(PROJECT_ROOT / "results", loss_type="eval", param_type="total")
+        self.assertEqual(len(records), 24)
+        by_id = {r["run_id"]: r for r in records}
+
+        with (PROJECT_ROOT / "analysis" / "outputs" / "run_summary.csv").open(encoding="utf-8") as handle:
+            csv_rows = list(csv.DictReader(handle))
+        self.assertEqual(len(csv_rows), 24)
+        for row in csv_rows:
+            rec = by_id[row["run_id"]]
+            self.assertAlmostEqual(float(row["eval_loss"]), float(rec["eval_loss"]), places=6)
+            self.assertAlmostEqual(float(row["train_loss"]), float(rec["train_loss"]), places=6)
+            self.assertGreater(float(row["C_flops_appendix_f"]), 0.0)
+            self.assertGreater(float(row["appendix_f_over_6ND"]), 1.0)
+
+        fit_json = json.loads((PROJECT_ROOT / "results" / "approach3_fit_params.json").read_text(encoding="utf-8"))
+        self.assertTrue(_fit_matches_records(fit_json, records, "eval", "total"))
+
+        comparison = json.loads((PROJECT_ROOT / "results" / "comparison_3_sources.json").read_text(encoding="utf-8"))
+        s3 = comparison["source_3_parametric"]["primary"]
+        self.assertAlmostEqual(float(s3["a"]), float(fit_json["a"]), places=9)
+        self.assertAlmostEqual(float(s3["b"]), float(fit_json["b"]), places=9)
+
+        iso_eval = json.loads((PROJECT_ROOT / "analysis" / "outputs" / "scaling_exponents_real.json").read_text(encoding="utf-8"))
+        s2_eval = comparison["source_2_isoflop"]["eval_loss"]
+        self.assertAlmostEqual(float(s2_eval["a"]), float(iso_eval["fit"]["a"]), places=9)
+        self.assertAlmostEqual(float(s2_eval["b"]), float(iso_eval["fit"]["b"]), places=9)
 
 
 if __name__ == "__main__":

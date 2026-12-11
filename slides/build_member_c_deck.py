@@ -118,6 +118,13 @@ def build_deck() -> Path:
         raise FileNotFoundError(f"Missing contour figure: {contour_img}")
 
     n_runs = int(fit_params["num_points"])
+    extrap = comparison["extrapolation_c1e16"]
+    acmp = extrap["allocation_comparison"]
+    heval = extrap["holdout_loss_evaluation"]
+    s3_primary = comparison["source_3_parametric"]["primary"]
+    s3_train = comparison["source_3_parametric"]["alternate_loss_type"]
+    s2_eval = comparison["source_2_isoflop"]["eval_loss"]
+    s2_train = comparison["source_2_isoflop"]["train_loss"]
     prs = Presentation()
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
@@ -164,7 +171,7 @@ def build_deck() -> Path:
         [
             "L0: Tái lập chính xác Eq. 4, Eq. 10, Table 3 & kiểm chứng synthetic (< 0.15% sai số).",
             f"C5: Khớp L̂(N,D) = E + A/N^α + B/D^β trên đủ {n_runs}/24 run & vẽ contour 300 DPI.",
-            "C6 & C7: Kiểm định ngoại suy C < 1e16 → 1e16 (N_opt sai số -3.13%), đối chiếu 3 nguồn & Calculator.",
+            f"C6 & C7: Kiểm định ngoại suy C < 1e16 → 1e16 (N_opt sai số {acmp['N_opt']['signed_pct_error']:+.2f}%), đối chiếu 3 nguồn & Calculator.",
         ],
         15,
     )
@@ -248,10 +255,6 @@ def build_deck() -> Path:
     )
     s7.shapes.add_picture(str(contour_img), Inches(0.45), Inches(1.12), width=Inches(7.35))
 
-    extrap = comparison["extrapolation_c1e16"]
-    acmp = extrap["allocation_comparison"]
-    heval = extrap["holdout_loss_evaluation"]
-
     add_card(s7, 8.0, 1.12, 4.8, 2.5, PALE)
     add_text(s7, 8.2, 1.24, 4.45, 0.35, f"KẾT QUẢ KHỚP ({n_runs}/24 RUN THỰC NGHIỆM)", 14, BLUE, True)
     add_bullets(
@@ -317,16 +320,14 @@ def build_deck() -> Path:
     t10 = s10.shapes.add_table(len(t10_rows), 6, Inches(0.6), Inches(1.2), Inches(12.1), Inches(3.7)).table
     style_table(t10, (4.3, 1.1, 1.1, 1.9, 2.0, 1.7), t10_rows, font_size=12, header_size=12, highlight_row=6)
 
-    s3_primary = comparison["source_3_parametric"]["primary"]
-    s3_train = comparison["source_3_parametric"]["alternate_loss_type"]
-    s2_eval = comparison["source_2_isoflop"]["eval_loss"]
-    s2_train = comparison["source_2_isoflop"]["train_loss"]
+    n16_vals = [x["N_opt_at_1e16"] for x in (s2_eval, s2_train, s3_primary, s3_train)]
+    dn16_vals = [x["tokens_per_param_at_1e16"] for x in (s2_eval, s2_train, s3_primary, s3_train)]
     add_card(s10, 0.6, 5.1, 12.1, 1.78, PALE)
     add_text(s10, 0.85, 5.22, 11.6, 0.35, f"KẾT LUẬN TỔNG HỢP ({n_runs}/24 RUN THỰC NGHIỆM)", 14, BLUE, True)
     add_bullets(
         s10, 0.85, 5.6, 11.6, 1.2,
         [
-            f"Trên TinyStories (24/24 run), Approach 3 cho a={s3_primary['a']:.4f} (eval) / {s3_train['a']:.4f} (train), nhất quán với IsoFLOP (a≈{s2_train['a']:.3f}–{s2_eval['a']:.3f}) và nằm giữa Chinchilla (0.46) với Kaplan (0.73); tại C=1e16 đề xuất N_opt≈8.0M–8.9M, D/N≈21.1–26.3.",
+            f"Trên TinyStories (24/24 run), Approach 3 cho a={s3_primary['a']:.4f} (eval) / {s3_train['a']:.4f} (train), nhất quán với IsoFLOP (a≈{s2_train['a']:.3f}–{s2_eval['a']:.3f}) và nằm giữa Chinchilla (0.46) với Kaplan (0.73); tại C=1e16 đề xuất N_opt≈{min(n16_vals)/1e6:.2f}M–{max(n16_vals)/1e6:.2f}M, D/N≈{min(dn16_vals):.1f}–{max(dn16_vals):.1f}.",
             f"Kiểm định ngoại suy C6 (19 run C<1e16 → 1e16) đạt sai số phân bổ N_opt chỉ {acmp['N_opt']['signed_pct_error']:+.2f}% và D_opt {acmp['D_opt']['signed_pct_error']:+.2f}%, khẳng định độ tin cậy của mô hình tham số Approach 3.",
         ],
         13.5, space_after=6,

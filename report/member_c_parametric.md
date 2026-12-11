@@ -127,7 +127,7 @@ Khi chỉ huấn luyện bộ khớp trên **19 run** có $C < 10^{16}$ (phủ �
 
 ### 4.3. Phân tích kết quả 24/24 run, biến thể `nonembed` & Lý giải độ lệch so với bài báo gốc
 
-1. **Bước nhảy vọt về độ ổn định ngoại suy khi đủ 24/24 run (C6):** Khi bổ sung đầy đủ cụm $C = 10^{15}$ (5 run) và hoàn thiện $C = 3\times 10^{15}$ (5 run), sai số ngoại suy phân bổ tối ưu tại $C = 10^{16}$ giảm mạnh từ `+34.59%` xuống còn **$-3.13\%$** cho $N_{\text{opt}}$ và **$+3.23\%$** cho $D_{\text{opt}}$, đồng thời loss tối ưu chỉ lệch `+2.01%`. Điều này cho thấy các ngân sách trung gian đóng vai trò then chốt giúp tách bạch độ cong của hai thành phần $A/N^\alpha$ và $B/D^\beta$.
+1. **Bước nhảy vọt về độ ổn định ngoại suy khi đủ 24/24 run (C6):** Khi bổ sung đầy đủ cụm $C = 10^{15}$ (5 run) và hoàn thiện $C = 3\times 10^{15}$ (5 run), sai số ngoại suy phân bổ tối ưu tại $C = 10^{16}$ giảm mạnh từ `+34.59%` xuống còn **$-1.95\%$** cho $N_{\text{opt}}$ và **$+1.99\%$** cho $D_{\text{opt}}$, đồng thời loss tối ưu chỉ lệch `+1.61%`. Điều này cho thấy các ngân sách trung gian đóng vai trò then chốt giúp tách bạch độ cong của hai thành phần $A/N^\alpha$ và $B/D^\beta$.
 2. **Ảnh hưởng của vùng thiếu dữ liệu cực đoan (`S8` / Mini-Gopher) lên $R^2$:** Với 24 run chính, giá trị $R^2 = 0.9064$ ($\text{RMSE} = 0.2238$) thấp hơn mức $0.9976$ ở tập 13 run trước đó; điểm `C1e16_S8` có $D/N = 0.62$ và loss `2.6078`, làm tăng sai số ở rìa phải. Các lỗi dự báo ngoại suy của `C1e16_S4`–`S7` đều dưới `2.20%`, trong khi S8 sai lệch lớn hơn nhiều. Đây là dấu hiệu mô hình hóa thiếu tốt cấu hình cực đoan, không nên diễn giải fit là chính xác đồng đều trên mọi điểm.
 3. **Vị trí của nghiệm thực nghiệm giữa Chinchilla và Kaplan:** Trên TinyStories (`vocab=4096`), Approach 3 cho $a = 0.6118$ (`eval`) và $a = 0.6001$ (`train`), nhất quán với Approach 2 IsoFLOP ($a \approx 0.568$–$0.569$) và nằm giữa Chinchilla ($0.46$) với Kaplan ($0.73$). Sự dịch chuyển $a > 0.50$ phản ánh đặc thù mô hình cỡ nhỏ (`N_total` chứa tỉ trọng embedding lớn) và entropy thấp của TinyStories ($E \approx 1.31$, $\beta \approx 0.89$). Đáng chú ý, tại $C = 10^{16}$ FLOPs, hai phương pháp thực nghiệm đề xuất khoảng 8.43–8.62M tham số với tỉ lệ **$D/N \approx 22.4$–$23.4$** tokens/parameter.
 
@@ -138,7 +138,7 @@ Khi chỉ huấn luyện bộ khớp trên **19 run** có $C < 10^{16}$ (phủ �
 Mảng C đã hoàn thiện toàn bộ quy trình lý thuyết và thực nghiệm trên đủ **24/24 run** cho **Approach 3**:
 - Tái lập chính xác L0 từ Hoffmann et al. (2022) và khôi phục tham số trên dữ liệu tổng hợp với sai số $< 0.15\%$.
 - Khớp bề mặt tổn thất $\hat{L}(N, D)$ trên 24 run chính (`E=1.3096, A=1390.20, B=2467391.81, alpha=0.5631, beta=0.8873`, suy ra `a=0.6118, b=0.3882`, `R²=0.9064`), xuất biểu đồ contour 300 DPI [fig_approach3_contour.png](../figures/fig_approach3_contour.png).
-- Kiểm định ngoại suy C6 ($C < 10^{16} \rightarrow C = 10^{16}$) cho sai khác phân bổ tối ưu **$-1.95\%$** ($N_{\text{opt}}$) và **$+1.99\%$** ($D_{\text{opt}}$); hoàn thiện bảng đối chiếu 3 nguồn C7, hàm calculator `predict_optimal_allocation(C_flops)` và vượt qua 12/12 unit test trong `analysis/test_parametric.py`.
+- Kiểm định ngoại suy C6 ($C < 10^{16} \rightarrow C = 10^{16}$) cho sai khác phân bổ tối ưu **$-1.95\%$** ($N_{\text{opt}}$) và **$+1.99\%$** ($D_{\text{opt}}$); hoàn thiện bảng đối chiếu 3 nguồn C7, hàm calculator `predict_optimal_allocation(C_flops)` và vượt qua 15/15 unit test trong `analysis/test_parametric.py`.
 
 ---
 

@@ -19,20 +19,49 @@ except ImportError:  # Running the file directly from the analysis directory.
     from common import ROOT, json_safe, load_runs, result_paths
 
 
+def _group_by_budget(points: list[dict], rel_tol: float = 0.0) -> list[tuple[float, list[dict]]]:
+    """Group points by exact C_target (rel_tol=0) or within relative tolerance."""
+    if rel_tol <= 0.0:
+        grouped: dict[float, list[dict]] = {}
+        for point in points:
+            grouped.setdefault(float(point["C_target"]), []).append(point)
+        return sorted(grouped.items())
+
+    ordered = sorted(points, key=lambda point: float(point["C_target"]))
+    clusters: list[list[dict]] = []
+    for point in ordered:
+        budget = float(point["C_target"])
+        if not clusters:
+            clusters.append([point])
+            continue
+        anchor = float(clusters[-1][0]["C_target"])
+        if anchor > 0 and abs(budget - anchor) / anchor <= rel_tol:
+            clusters[-1].append(point)
+        else:
+            clusters.append([point])
+    return [
+        (float(np.mean([float(item["C_target"]) for item in cluster])), cluster)
+        for cluster in clusters
+    ]
+
+
 def fit_profiles(
     rows: list[dict],
     loss_field: str = "eval_loss",
     parameter_field: str = "N_total",
+    budget_rel_tol: float = 0.0,
 ) -> tuple[list[dict], dict[float, list[dict]]]:
-    grouped: dict[float, list[dict]] = {}
+    valid_points: list[dict] = []
     for row in rows:
         loss = row.get(loss_field)
         n = row.get(parameter_field)
         if row.get("valid") and loss is not None and n and n > 0:
-            grouped.setdefault(row["C_target"], []).append({**row, "fit_N": n, "fit_loss": loss})
+            valid_points.append({**row, "fit_N": n, "fit_loss": loss})
 
+    budget_groups = _group_by_budget(valid_points, rel_tol=budget_rel_tol)
+    grouped: dict[float, list[dict]] = {budget: points for budget, points in budget_groups}
     profiles = []
-    for budget, points in sorted(grouped.items()):
+    for budget, points in budget_groups:
         x = np.log([point["fit_N"] for point in points])
         y = np.asarray([point["fit_loss"] for point in points])
         profile = {
@@ -126,15 +155,26 @@ def main() -> None:
     args = parser.parse_args()
 
     rows = load_runs(result_paths(args.input), include_synthetic=args.include_synthetic)
+    budget_rel_tol = 0.0
     if args.compute_accounting == "appendix-f":
+        missing_app_f = [
+            row["run_id"] for row in rows
+            if row.get("valid") and not (row.get("C_flops_appendix_f") and row["C_flops_appendix_f"] > 0)
+        ]
+        if missing_app_f:
+            raise ValueError(
+                "Cannot use --compute-accounting appendix-f: missing C_flops_appendix_f in runs: "
+                + ", ".join(missing_app_f)
+            )
         rows = [
             {**row, "C_target": row["C_flops_appendix_f"]}
             if row.get("C_flops_appendix_f") else row
             for row in rows
         ]
+        budget_rel_tol = 0.05
     loss_field = "eval_loss" if args.loss == "eval" else "train_loss"
     parameter_field = "N_total" if args.parameter_count == "total" else "N_nonembed"
-    profiles, grouped = fit_profiles(rows, loss_field, parameter_field)
+    profiles, grouped = fit_profiles(rows, loss_field, parameter_field, budget_rel_tol=budget_rel_tol)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     stem = f"isoflop_{args.parameter_count}_{args.loss}"
     if args.tag:
@@ -155,6 +195,11 @@ def main() -> None:
             print(f"C={profile['C']:.3g}: N_opt={profile['N_opt']:.4g}, D_opt={profile['D_opt']:.4g}{suffix}")
         else:
             print(f"C={profile['C']:.3g}: {profile['status']}: {profile['warning']}")
+    if args.compute_accounting == "appendix-f" and profiles and all(p["status"] == "insufficient_points" for p in profiles):
+        print(
+            "Note: the 6ND experimental grid does not contain >= 3 distinct models within +/-5% "
+            "of the same Appendix-F FLOPs budget."
+        )
     print(f"Wrote IsoFLOP outputs to {args.output_dir}")
 
 
