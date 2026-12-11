@@ -64,3 +64,17 @@
 - **Git status rút gọn:** nhánh `demo-1e15`; cập nhật dashboard/test/WORK_LOG của bước này; file ngoài scope vẫn không stage.
 - **Sai lệch tài liệu/dữ liệu:** run loss thấp nhất là `C1e15_S4_seed17`, N=3.440.640, loss=1,9577; thấp hơn S3 (1,9687) 0,0110. S4 seed 0 cũng thấp hơn S3 0,0071. Đáy vì vậy mô tả thành vùng, không phải S3 tốt nhất tuyệt đối.
 - **Quyết định:** giữ cảnh báo một-seed cố định và dùng assessment hiện có khi có nhiều seed; không suy rộng sang LLM lớn.
+
+## Bước 6 — Bằng chứng mở rộng, ẩn trong expander
+
+- **File đã sửa:** `extension/dashboard.py`, `extension/demo_logic.py`, `tests/test_demo_logic.py`, `tests/test_dashboard_ui.py`, mục này trong WORK_LOG.
+- **6A — IsoFLOP nhiều ngân sách:** chỉ dùng profile `status=ok`; có đủ 5 ngân sách C=1e14, 3e14, 1e15, 3e15, 1e16. N_opt lần lượt là 656.038, 1.020.584, 2.126.549, 4.297.724, 8.432.290; xu hướng tăng được xác nhận từ JSON. Bảng N_opt/D_opt/D:N và biểu đồ run thực tế cùng các điểm fit đều nằm trong expander đóng mặc định.
+- **6B — D2 ghép cặp:** vectors 200 truyện của cả ba vai có sẵn; biểu đồ histogram, bootstrap cố định seed 0 (10.000 mẫu), khoảng 95% và kiểm định dấu bổ sung Wilson, không thay thế. S2−S3: mean=0,1080731469; CI [0,0917586254; 0,1242334188]; dấu dương/âm/hòa=166/34/0; p=4,6262154774e-22. S5−S3: mean=0,2388109609; CI [0,2175309337; 0,2605248957]; 191/9/0; p=1,5344874793e-45.
+- **6C — sổ cái FLOPs:** ghi đủ 6 run 1e15 với C mục tiêu, C_flops_6ND, Appendix F và D token. C_flops_6ND lệch tối đa 0,116% so với mục tiêu; D giảm khi N tăng trong lưới này. **SAI LỆCH:** Appendix F không bằng 1e15; các run nằm từ 1.199.775.626.035.200 đến 1.711.375.789.326.336 FLOPs (+19,978% đến +71,138%). Giao diện nêu rõ định nghĩa compute và cảnh báo thay vì khẳng định hai cách tính tương đương.
+- **6D — độ vững fit:** bảng có IsoFLOP eval/train total/nonembed, Approach 3 eval/train total và hệ số nonembed, cùng giá trị bài báo Eq. 10. Các N_opt total có giá trị nằm từ 1.905.985 đến 3.559.584 (hệ số khoảng 1,87); phần kết luận ghi "ước lượng nhạy với cách đo". Hai fit Approach 3 nonembed chỉ có a/b nên giữ trong bảng, không vẽ thành N_opt.
+- **6E — train curve:** có đủ chuỗi loss của S2 (61 điểm), S3 (61), S5 (63); biểu đồ vẽ loss theo token trên cùng trục.
+- **6F — quiz và dự phòng:** câu trả lời A/B/C được xáo trộn xác định theo prompt; tên/N ẩn khỏi lựa chọn, có đáp án theo eval loss và nút lộ tên. Sau sinh thành công, lưu prompt/tham số/ba truyện/thời điểm vào cache bị ignore `extension/cache/last_generation.json`; nút nạp lại hiển thị timestamp. AppTest đã đi qua chọn đáp án, sinh truyện, lộ tên và nạp bản lưu.
+- **Lệnh và kết quả:** `CUDA_VISIBLE_DEVICES="" python -m pytest tests/test_demo_logic.py tests/test_dashboard_ui.py tests/test_dashboard_logic.py -q` (**28 passed**, 1 cảnh báo deprecation). AppTest không có exception; xác nhận các expander 6A–6F đóng mặc định, bảng FLOPs/bootstrap/fit và dữ liệu train curve hiện diện. `build_conclusion` và regression không đổi hành vi.
+- **Mục bị ẩn:** không có; đầu vào cho cả 6A–6F đều hiện diện. Các dòng chỉ có a/b ở Approach 3 nonembed được giữ trong bảng nhưng không vẽ N_opt vì file không cung cấp N_opt.
+- **Bất biến:** `git status` không có thay đổi trong `results/` hoặc `analysis/outputs/`; tokenizer giữ SHA-256 `48C7D7145DFC0AE53AF005A310EC6FBAA903ECB99CE622761C97E4720E99F401`. Cache generation nằm ngoài vùng bảo vệ và bị ignore.
+- **Quyết định:** giữ biểu đồ/bảng mở rộng trong expander đóng mặc định để không kéo dài luồng demo chính; không sửa số liệu nguồn. Chưa push/merge.

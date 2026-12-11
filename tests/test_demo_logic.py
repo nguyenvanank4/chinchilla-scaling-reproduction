@@ -1,4 +1,12 @@
-from extension.demo_logic import build_conclusion, fmt_vi
+from extension.demo_logic import (
+    blind_role_labels,
+    build_conclusion,
+    collect_fit_estimates,
+    fmt_vi,
+    load_generation_snapshot,
+    paired_bootstrap_ci,
+    save_generation_snapshot,
+)
 
 
 def test_fmt_vi_uses_vietnamese_grouping_and_decimal_separator():
@@ -92,3 +100,96 @@ def test_build_conclusion_branch_d_reports_loss_without_unavailable_d2():
     assert result["branch"] == "D"
     assert "Loss validation ủng hộ" in result["text"]
     assert "Chưa tính D2" in result["text"]
+
+
+def test_paired_bootstrap_ci_is_reproducible_and_reports_sign_test():
+    first = paired_bootstrap_ci([1.0, 1.0, 1.0, -1.0, 0.0], n=1000, seed=7)
+    second = paired_bootstrap_ci([1.0, 1.0, 1.0, -1.0, 0.0], n=1000, seed=7)
+
+    assert first == second
+    assert first["mean"] == 0.4
+    assert first["positive"] == 3
+    assert first["negative"] == 1
+    assert first["ties"] == 1
+    assert first["sign_test_p"] == 0.625
+    assert first["ci_95"][0] <= first["mean"] <= first["ci_95"][1]
+
+
+def test_blind_role_labels_are_stable_for_the_same_prompt():
+    roles = ["paper", "large", "small"]
+
+    first = blind_role_labels("A little story", roles)
+    second = blind_role_labels("A little story", roles)
+
+    assert first == second
+    assert set(first) == {"A", "B", "C"}
+    assert set(first.values()) == set(roles)
+
+
+def test_generation_snapshot_round_trips(tmp_path):
+    path = tmp_path / "cache" / "last_generation.json"
+    expected = {
+        "prompt": "Once upon a time",
+        "stories": {"paper": "A story."},
+        "created_at": "2026-12-12T00:00:00+07:00",
+    }
+
+    assert load_generation_snapshot(path) is None
+    save_generation_snapshot(path, expected)
+
+    assert load_generation_snapshot(path) == expected
+
+
+def test_collect_fit_estimates_uses_only_ok_profiles_and_saved_values():
+    profiles = {
+        "total_eval": [
+            {"C": 1e15, "status": "ok", "N_opt": 100.0, "D_opt": 200.0},
+            {"C": 1e16, "status": "failed", "N_opt": 900.0, "D_opt": 900.0},
+        ],
+        "nonembed_eval": [
+            {
+                "C": 1e15,
+                "status": "ok",
+                "N_opt": 80.0,
+                "N_total_at_opt": 110.0,
+                "D_opt": 220.0,
+            },
+        ],
+    }
+    comparison = {
+        "source_2_isoflop": {
+            "eval_loss": {"a": 0.55, "b": 0.45},
+        },
+        "calculator_examples": [
+            {"C_flops": 1e15, "N_opt": 120.0, "D_opt": 230.0, "a": 0.6, "b": 0.4},
+        ],
+        "source_3_parametric": {
+            "alternate_loss_type": {
+                "N_opt_at_1e16": 1000.0,
+                "D_opt_at_1e16": 2000.0,
+            },
+        },
+        "source_1_paper": {
+            "at_1e16_eq10": {
+                "N_opt": 2000.0,
+                "D_opt": 3000.0,
+                "a": 0.5,
+                "b": 0.5,
+            },
+        },
+    }
+    fits = {
+        "total_eval": {"a": 0.6, "b": 0.4},
+        "total_train": {"a": 0.55, "b": 0.45},
+        "nonembed_eval": {"a": 0.7, "b": 0.3},
+    }
+
+    rows = collect_fit_estimates(1e15, profiles, fits, comparison)
+    by_method = {row["method"]: row for row in rows}
+
+    assert by_method["IsoFLOP eval — total"]["N_opt"] == 100
+    assert by_method["IsoFLOP eval — total"]["a"] == 0.55
+    assert by_method["IsoFLOP eval — nonembed"]["N_opt"] == 110
+    assert by_method["Approach 3 eval — total"]["N_opt"] == 120
+    assert by_method["Approach 3 eval — nonembed"]["N_opt"] is None
+    assert by_method["Bài báo — Eq. 10"]["N_opt"] == 2000.0 * 0.1**0.5

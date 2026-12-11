@@ -6,6 +6,7 @@ import html
 import math
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,7 @@ if str(EXTENSION_DIR) not in sys.path:
     sys.path.insert(0, str(EXTENSION_DIR))
 
 import dashboard_logic as logic
+import demo_logic
 from demo_logic import build_conclusion, fmt_vi
 
 
@@ -135,6 +137,7 @@ sensitivity_plan = (
 
 
 BUDGET = 1e15
+GENERATION_CACHE_PATH = EXTENSION_DIR / "cache" / "last_generation.json"
 
 
 def render_main_story_tab() -> None:
@@ -276,6 +279,20 @@ def render_main_story_tab() -> None:
     )
 
     st.subheader("Viết tiếp cùng một câu")
+
+    def use_saved_generation() -> None:
+        try:
+            snapshot = demo_logic.load_generation_snapshot(GENERATION_CACHE_PATH)
+        except (OSError, ValueError) as error:
+            st.session_state["saved_generation_error"] = str(error)
+            return
+        if snapshot is not None:
+            st.session_state["main_prompt"] = snapshot["prompt"]
+            st.session_state["main_generation"] = snapshot
+            st.session_state["main_generation_from_cache"] = True
+            st.session_state.pop("main_guess", None)
+            st.session_state.pop("main_reveal_names", None)
+
     prompt = st.text_input(
         "Câu mở đầu",
         key="main_prompt",
@@ -305,6 +322,36 @@ def render_main_story_tab() -> None:
                 models[role] = cached_model(str(record["checkpoint"]), "cpu")
             except (FileNotFoundError, ValueError, RuntimeError) as error:
                 st.error(f"Không nạp được {record['run_id']} trên CPU: {error}")
+
+    if st.session_state.get("main_guess_prompt") != prompt:
+        st.session_state.pop("main_guess", None)
+        st.session_state.pop("main_reveal_names", None)
+        st.session_state["main_guess_prompt"] = prompt
+    quiz_roles = [role for role in logic.ROLE_KEYS if roles[role] is not None]
+    blind_labels = (
+        demo_logic.blind_role_labels(prompt, quiz_roles)
+        if len(quiz_roles) == 3 else {}
+    )
+    with st.expander("6F · Đoán trước", expanded=False):
+        st.subheader("Đoán trước")
+        st.caption(
+            "Trong ba vai đang so sánh, bạn đoán mô hình nào có eval loss thấp nhất? "
+            "Chọn A, B hoặc C; lựa chọn được xáo trộn theo câu nhập."
+        )
+        if len(blind_labels) == 3:
+            guess_columns = st.columns(3)
+            for column, label in zip(guess_columns, ("A", "B", "C")):
+                if column.button(
+                    f"Chọn {label}",
+                    key=f"main_guess_{label}",
+                    disabled=not prompt.strip(),
+                ):
+                    st.session_state["main_guess"] = {
+                        "prompt": prompt,
+                        "label": label,
+                    }
+        else:
+            st.info("Cần đủ ba checkpoint ở đúng ngân sách để bật phần đoán trước.")
 
     if st.button("Viết tiếp ba truyện", type="primary", key="main_generate"):
         if tokenizer is None:
@@ -351,11 +398,23 @@ def render_main_story_tab() -> None:
                     "top_k": top_k,
                     "seed": generation_seed,
                 }
-                if elapsed < 20 or candidate_max_new == 60:
+                if elapsed < 20 or candidate_max_new == 20:
                     break
 
             if generation is not None:
-                st.session_state["main_generation"] = generation
+                generation["created_at"] = datetime.now().astimezone().isoformat(
+                    timespec="seconds"
+                )
+                try:
+                    demo_logic.save_generation_snapshot(
+                        GENERATION_CACHE_PATH, generation
+                    )
+                except OSError as error:
+                    st.error(f"Không lưu được kết quả sinh truyện: {error}")
+                else:
+                    st.session_state["main_generation"] = generation
+                    st.session_state["main_generation_from_cache"] = False
+                    st.session_state.pop("main_reveal_names", None)
 
     generation = st.session_state.get("main_generation")
     if generation and generation["prompt"] == prompt:
@@ -372,17 +431,79 @@ def render_main_story_tab() -> None:
             f"tổng thời gian gồm các lần tự giảm: "
             f"{fmt_vi(generation['total_seconds'], nd=2)} giây."
         )
-        story_columns = st.columns(3)
-        for column, role in zip(story_columns, logic.ROLE_KEYS):
-            with column, st.container(border=True):
-                st.subheader(logic.ROLE_NAMES[role])
-                if roles[role] is None:
-                    st.warning(logic.missing_role_reason(BUDGET, role, seed=0))
-                elif not generation["stories"].get(role):
-                    st.info("Không sinh được token tiếp theo.")
-                else:
-                    st.text(generation["stories"][role])
-        st.caption("Truyện sinh ra chỉ để minh họa; kết luận dựa trên loss.")
+        if st.session_state.get("main_generation_from_cache"):
+            st.caption(
+                f"Kết quả lưu sẵn lúc {generation.get('created_at', 'không ghi thời điểm')}."
+            )
+
+    with st.expander("6F · Truyện ẩn danh và bản dự phòng", expanded=False):
+        try:
+            saved_generation = demo_logic.load_generation_snapshot(
+                GENERATION_CACHE_PATH
+            )
+        except (OSError, ValueError) as error:
+            saved_generation = None
+            st.error(f"Không đọc được kết quả lưu sẵn: {error}")
+        if "saved_generation_error" in st.session_state:
+            st.error(
+                f"Không đọc được kết quả lưu sẵn: "
+                f"{st.session_state.pop('saved_generation_error')}"
+            )
+        st.button(
+            "Dùng kết quả lưu sẵn",
+            key="use_saved_generation",
+            disabled=saved_generation is None,
+            on_click=use_saved_generation,
+        )
+        if st.session_state.get("main_generation_from_cache") and generation:
+            st.caption(
+                f"Kết quả lưu sẵn lúc "
+                f"{generation.get('created_at', 'không ghi thời điểm')}."
+            )
+        guess = st.session_state.get("main_guess")
+        if len(blind_labels) == 3 and guess and guess.get("prompt") == prompt:
+            best_role = min(
+                quiz_roles,
+                key=lambda role: roles[role]["eval_loss"],
+            )
+            answer_label = next(
+                label for label, role in blind_labels.items()
+                if role == best_role
+            )
+            if guess["label"] == answer_label:
+                st.success(
+                    f"Đúng: {answer_label} là vai có eval loss thấp nhất trong ba "
+                    f"vai ({roles[best_role]['model']}, "
+                    f"{fmt_vi(roles[best_role]['eval_loss'], nd=4)})."
+                )
+            else:
+                st.info(
+                    f"Đáp án là {answer_label}: {roles[best_role]['model']} có "
+                    f"eval loss {fmt_vi(roles[best_role]['eval_loss'], nd=4)}."
+                )
+            if generation and generation["prompt"] == prompt:
+                story_columns = st.columns(3)
+                for column, label in zip(story_columns, ("A", "B", "C")):
+                    role = blind_labels[label]
+                    with column, st.container(border=True):
+                        st.subheader(f"Mô hình {label}")
+                        if not generation["stories"].get(role):
+                            st.info("Không sinh được token tiếp theo.")
+                        else:
+                            st.text(generation["stories"][role])
+                        if st.session_state.get("main_reveal_names"):
+                            record = roles[role]
+                            st.caption(
+                                f"{record['run_id']} · N "
+                                f"{fmt_vi(record['N'], nd=0)} · loss "
+                                f"{fmt_vi(record['eval_loss'], nd=4)}"
+                            )
+                if st.button("Lộ tên mô hình", key="reveal_main_model_names"):
+                    st.session_state["main_reveal_names"] = True
+                    st.rerun()
+                st.caption("Truyện chỉ minh họa; kết luận dựa trên loss.")
+            else:
+                st.info("Đáp án đã mở; sinh truyện để xem ba phần viết tiếp A/B/C.")
 
     st.subheader("Tỷ lệ thắng trên 200 truyện holdout")
     st.caption(
@@ -551,6 +672,452 @@ def render_main_story_tab() -> None:
     )
     st.write("Truyện sinh ra chỉ để minh họa; kết luận dựa trên loss.")
 
+    with st.expander("6A–6C · IsoFLOP, D2 ghép cặp và sổ cái FLOPs", expanded=False):
+        profile_files = {
+            "total_eval": ANALYSIS_OUTPUTS / "isoflop_total_eval_real.json",
+            "total_train": ANALYSIS_OUTPUTS / "isoflop_total_train_real.json",
+            "nonembed_eval": ANALYSIS_OUTPUTS / "isoflop_nonembed_eval_real.json",
+            "nonembed_train": ANALYSIS_OUTPUTS / "isoflop_nonembed_train_real.json",
+        }
+        profiles_by_method = {
+            key: cached_repo_json(str(path))
+            for key, path in profile_files.items()
+            if path.is_file()
+        }
+        valid_profiles = [
+            profile
+            for profile in profiles_by_method.get("total_eval", [])
+            if profile.get("status") == "ok"
+        ]
+        valid_budgets = sorted(float(profile["C"]) for profile in valid_profiles)
+        multi_budget_runs = [
+            row for row in repo_runs
+            if row["N"] > 0
+            and any(logic._same_budget(row["C"], budget) for budget in valid_budgets)
+        ]
+        if valid_profiles and multi_budget_runs:
+            multi_rows = [
+                {
+                    "C": row["C"],
+                    "C nhãn": f"C={fmt_vi(row['C'], nd=0)}",
+                    "N": row["N"],
+                    "N hiển thị": fmt_vi(row["N"], nd=0),
+                    "loss": row["eval_loss"],
+                    "loss hiển thị": fmt_vi(row["eval_loss"], nd=4),
+                    "run": row["run_id"],
+                }
+                for row in multi_budget_runs
+            ]
+            multi_frame = pd.DataFrame(multi_rows)
+            multi_chart = alt.Chart(multi_frame).mark_line(
+                point=True, clip=True
+            ).encode(
+                x=alt.X(
+                    "N:Q",
+                    scale=alt.Scale(type="log"),
+                    axis=alt.Axis(
+                        title="Số tham số N (thang log)",
+                        labelExpr="replace(format(datum.value, ',.0f'), ',', '.')",
+                    ),
+                ),
+                y=alt.Y(
+                    "loss:Q",
+                    axis=alt.Axis(
+                        title="Eval loss",
+                        labelExpr="replace(format(datum.value, '.4f'), '.', ',')",
+                    ),
+                ),
+                color=alt.Color("C nhãn:N", title="Ngân sách C"),
+                detail=alt.Detail("C nhãn:N"),
+                order=alt.Order("N:Q", sort="ascending"),
+                tooltip=[
+                    alt.Tooltip("C nhãn:N", title="C"),
+                    alt.Tooltip("run:N", title="Run"),
+                    alt.Tooltip("N hiển thị:N", title="N"),
+                    alt.Tooltip("loss hiển thị:N", title="Eval loss"),
+                ],
+            )
+            nopt_rows = [
+                {
+                    "N": float(profile["N_opt"]),
+                    "loss": float(profile["predicted_loss"]),
+                    "C nhãn": f"C={fmt_vi(profile['C'], nd=0)}",
+                    "N_opt": fmt_vi(profile["N_opt"], nd=0),
+                }
+                for profile in valid_profiles
+            ]
+            nopt_chart = alt.Chart(pd.DataFrame(nopt_rows)).mark_point(
+                shape="diamond", size=160, filled=True, color="#111111"
+            ).encode(
+                x=alt.X("N:Q", scale=alt.Scale(type="log")),
+                y=alt.Y("loss:Q"),
+                tooltip=[
+                    alt.Tooltip("C nhãn:N", title="Ngân sách"),
+                    alt.Tooltip("N_opt:N", title="N_opt fit"),
+                ],
+            )
+            st.subheader("6A. Thung lũng dịch phải")
+            st.altair_chart(
+                alt.layer(multi_chart, nopt_chart).properties(
+                    height=350,
+                    title="Run thực nghiệm và N_opt ở từng ngân sách",
+                ),
+                width="stretch",
+            )
+            profile_table = pd.DataFrame([
+                {
+                    "C": fmt_vi(profile["C"], nd=0),
+                    "N_opt": fmt_vi(profile["N_opt"], nd=0),
+                    "D_opt": fmt_vi(profile["D_opt"], nd=0),
+                    "D/N": fmt_vi(
+                        float(profile["D_opt"]) / float(profile["N_opt"]),
+                        nd=2,
+                    ),
+                }
+                for profile in valid_profiles
+            ])
+            st.dataframe(profile_table, hide_index=True, width="stretch")
+            increasing_nopt = all(
+                float(left["N_opt"]) < float(right["N_opt"])
+                for left, right in zip(
+                    sorted(valid_profiles, key=lambda row: row["C"]),
+                    sorted(valid_profiles, key=lambda row: row["C"])[1:],
+                )
+            )
+            if increasing_nopt:
+                st.caption(
+                    "Trong các profile status=ok, N_opt tăng theo compute; "
+                    f"ngân sách C={fmt_vi(BUDGET, nd=0)} chỉ là một lát cắt."
+                )
+            else:
+                st.caption(
+                    "Các profile được vẽ đúng như dữ liệu; N_opt không tăng đơn "
+                    "điệu ở mọi ngân sách, nên không khẳng định xu hướng đơn điệu."
+                )
+
+        if d2_ready and paper_record is not None:
+            paired_rows = []
+            paired_histogram_rows = []
+            for role, comparison_name in (
+                ("small", "S2 − S3"),
+                ("large", "S5 − S3"),
+            ):
+                if roles[role] is None:
+                    continue
+                comparison = logic.summarize_eval_comparison(
+                    d2_vectors[paper_record["run_id"]],
+                    d2_vectors[roles[role]["run_id"]],
+                )
+                diffs = comparison["per_example_delta"]
+                bootstrap = demo_logic.paired_bootstrap_ci(diffs)
+                ci_low, ci_high = bootstrap["ci_95"]
+                paired_rows.append({
+                    "Cặp loss": comparison_name,
+                    "Số truyện ghép cặp": fmt_vi(len(diffs), nd=0),
+                    "Chênh trung bình": fmt_vi(bootstrap["mean"], nd=4),
+                    "Khoảng bootstrap 95%": (
+                        f"{fmt_vi(ci_low, nd=4)}–{fmt_vi(ci_high, nd=4)}"
+                    ),
+                    "Dấu dương / âm / hòa": (
+                        f"{fmt_vi(bootstrap['positive'], nd=0)} / "
+                        f"{fmt_vi(bootstrap['negative'], nd=0)} / "
+                        f"{fmt_vi(bootstrap['ties'], nd=0)}"
+                    ),
+                    "Kiểm định dấu p": fmt_vi(bootstrap["sign_test_p"], nd=4),
+                })
+                paired_histogram_rows.extend(
+                    {"Cặp": comparison_name, "Chênh loss": float(value)}
+                    for value in diffs
+                )
+            if paired_histogram_rows:
+                st.subheader("6B. Phân bố chênh lệch loss từng truyện")
+                st.caption(
+                    "So sánh ghép cặp trên cùng 200 truyện; chênh dương nghĩa "
+                    "là S3 có loss thấp hơn. Bootstrap và kiểm định dấu bổ sung "
+                    "cho Wilson, không thay thế Wilson."
+                )
+                histogram_data = pd.DataFrame(paired_histogram_rows)
+                histogram = alt.Chart(histogram_data).mark_bar(
+                    opacity=0.65
+                ).encode(
+                    x=alt.X(
+                        "Chênh loss:Q",
+                        bin=alt.Bin(maxbins=30),
+                        axis=alt.Axis(
+                            title="Loss đối chiếu − loss S3",
+                            labelExpr="replace(format(datum.value, '.2f'), '.', ',')",
+                        ),
+                    ),
+                    y=alt.Y("count():Q", axis=alt.Axis(title="Số truyện")),
+                    color=alt.Color("Cặp:N", title="Cặp"),
+                    tooltip=["Cặp:N", "count():Q"],
+                )
+                zero_rule = alt.Chart(pd.DataFrame([{"x": 0.0}])).mark_rule(
+                    color="#222222", strokeDash=[4, 3]
+                ).encode(x="x:Q")
+                st.altair_chart(
+                    alt.layer(histogram, zero_rule).properties(height=280),
+                    width="stretch",
+                )
+                st.dataframe(
+                    pd.DataFrame(paired_rows), hide_index=True, width="stretch"
+                )
+
+        raw_budget_records = []
+        for row in logic.find_completed_runs(BUDGET):
+            raw = cached_repo_json(str(row["result_path"]))
+            compute = raw.get("compute") or {}
+            target = float(compute.get("C_target", BUDGET))
+            c6nd = compute.get("C_flops_6ND")
+            appendix = compute.get("C_flops_appendix_f")
+            c6_delta = (
+                (float(c6nd) - target) / target * 100
+                if c6nd is not None and target else None
+            )
+            appendix_delta = (
+                (float(appendix) - target) / target * 100
+                if appendix is not None and target else None
+            )
+            raw_budget_records.append({
+                "run": row["run_id"],
+                "model": row["model"],
+                "N": row["N"],
+                "D": float(compute.get("D_tokens", row["D"])),
+                "target": target,
+                "C6ND": float(c6nd) if c6nd is not None else None,
+                "appendix": float(appendix) if appendix is not None else None,
+                "delta6": c6_delta,
+                "delta_appendix": appendix_delta,
+            })
+        if raw_budget_records:
+            st.subheader("6C. Cùng compute thật không? — sổ cái FLOPs")
+
+            def signed_vi(value: float | None, nd: int = 3) -> str:
+                if value is None:
+                    return "Không có trong log"
+                sign = "+" if value >= 0 else "−"
+                return f"{sign}{fmt_vi(abs(value), nd=nd)}%"
+
+            ledger_rows = [
+                {
+                    "Run": row["run"],
+                    "C mục tiêu": fmt_vi(row["target"], nd=0),
+                    "C_flops_6ND": (
+                        fmt_vi(row["C6ND"], nd=0)
+                        if row["C6ND"] is not None else "Không có"
+                    ),
+                    "Lệch 6ND": signed_vi(row["delta6"]),
+                    "C_flops_appendix_f": (
+                        fmt_vi(row["appendix"], nd=0)
+                        if row["appendix"] is not None else "Không có"
+                    ),
+                    "Lệch Appendix F": signed_vi(row["delta_appendix"]),
+                    "D token": fmt_vi(row["D"], nd=0),
+                }
+                for row in raw_budget_records
+            ]
+            st.dataframe(
+                pd.DataFrame(ledger_rows), hide_index=True, width="stretch"
+            )
+            targets_equal = all(
+                logic._same_budget(row["target"], BUDGET)
+                for row in raw_budget_records
+            )
+            six_nd_close = all(
+                row["delta6"] is not None and abs(row["delta6"]) <= 1
+                for row in raw_budget_records
+            )
+            appendix_values = [
+                row["appendix"] for row in raw_budget_records
+                if row["appendix"] is not None
+            ]
+            ordered_compute = sorted(raw_budget_records, key=lambda row: row["N"])
+            inverse_nd = all(
+                left["D"] >= right["D"]
+                for left, right in zip(ordered_compute, ordered_compute[1:])
+            )
+            if targets_equal and six_nd_close and inverse_nd:
+                st.write(
+                    "Theo C_target và quy ước C_flops_6ND, các run dùng xấp xỉ "
+                    "cùng compute; trong lưới, N nhỏ đi cùng D token lớn hơn."
+                )
+            elif targets_equal and six_nd_close:
+                st.write(
+                    "Theo C_target và quy ước C_flops_6ND, compute xấp xỉ bằng "
+                    "nhau; quan hệ N/D được trình bày theo từng run trong bảng."
+                )
+            else:
+                st.write(
+                    "C_target/C_flops_6ND không đồng nhất trong toàn bộ lưới; "
+                    "hãy đối chiếu từng run ở bảng."
+                )
+            if appendix_values:
+                appendix_min = min(appendix_values)
+                appendix_max = max(appendix_values)
+                appendix_range = appendix_max / appendix_min
+                if appendix_range > 1.05:
+                    st.warning(
+                        "SAI LỆCH nếu hiểu là cùng compute theo Appendix F: "
+                        f"các log trải từ {fmt_vi(appendix_min, nd=0)} đến "
+                        f"{fmt_vi(appendix_max, nd=0)} FLOPs."
+                    )
+
+    with st.expander("6D–6E · Độ vững của fit và đường loss lúc train", expanded=False):
+        fit_inputs = {
+            "total_eval": ANALYSIS_OUTPUTS / "isoflop_total_eval_real.json",
+            "total_train": ANALYSIS_OUTPUTS / "isoflop_total_train_real.json",
+            "nonembed_eval": ANALYSIS_OUTPUTS / "isoflop_nonembed_eval_real.json",
+            "nonembed_train": ANALYSIS_OUTPUTS / "isoflop_nonembed_train_real.json",
+        }
+        fit_profiles = {
+            key: cached_repo_json(str(path))
+            for key, path in fit_inputs.items()
+            if path.is_file()
+        }
+        approach3_paths = {
+            "total_eval": RESULTS_DIR / "approach3_fit_params.json",
+            "total_train": RESULTS_DIR / "approach3_fit_params_train.json",
+            "nonembed_eval": RESULTS_DIR / "approach3_fit_params_nonembed_eval.json",
+            "nonembed_train": RESULTS_DIR / "approach3_fit_params_nonembed_train.json",
+        }
+        approach3_fits = {
+            key: cached_repo_json(str(path))
+            for key, path in approach3_paths.items()
+            if path.is_file()
+        }
+        fit_estimates = demo_logic.collect_fit_estimates(
+            BUDGET,
+            fit_profiles,
+            approach3_fits,
+            three_source_data,
+        )
+        if fit_estimates:
+            st.subheader("6D. Ba cách đo, một vùng: độ vững của N_opt")
+            fit_table = pd.DataFrame([
+                {
+                    "Nguồn": row["method"],
+                    "N_opt (total)": (
+                        fmt_vi(row["N_opt"], nd=0)
+                        if row["N_opt"] is not None else "Không có trong file"
+                    ),
+                    "D_opt": (
+                        fmt_vi(row["D_opt"], nd=0)
+                        if row["D_opt"] is not None else "—"
+                    ),
+                    "a": fmt_vi(row["a"], nd=4) if row["a"] is not None else "—",
+                    "b": fmt_vi(row["b"], nd=4) if row["b"] is not None else "—",
+                }
+                for row in fit_estimates
+            ])
+            st.dataframe(fit_table, hide_index=True, width="stretch")
+            plot_estimates = [
+                row for row in fit_estimates if row["N_opt"] is not None
+            ]
+            if plot_estimates:
+                fit_plot_data = pd.DataFrame([
+                    {
+                        "method": row["method"],
+                        "N_opt_millions": float(row["N_opt"]) / 1e6,
+                        "N_opt_label": fmt_vi(row["N_opt"], nd=0),
+                    }
+                    for row in plot_estimates
+                ])
+                fit_chart = alt.Chart(fit_plot_data).mark_point(
+                    filled=True, size=150
+                ).encode(
+                    x=alt.X(
+                        "N_opt_millions:Q",
+                        scale=alt.Scale(type="log"),
+                        axis=alt.Axis(
+                            title="N_opt (triệu tham số, thang log)",
+                            labelExpr="replace(format(datum.value, '.2f'), '.', ',')",
+                        ),
+                    ),
+                    y=alt.Y("method:N", sort=None, axis=alt.Axis(title=None)),
+                    color=alt.Color("method:N", legend=None),
+                    tooltip=[
+                        alt.Tooltip("method:N", title="Phương pháp"),
+                        alt.Tooltip("N_opt_label:N", title="N_opt"),
+                    ],
+                ).properties(height=max(180, 34 * len(plot_estimates)))
+                st.altair_chart(fit_chart, width="stretch")
+                values = [float(row["N_opt"]) for row in plot_estimates]
+                factor = max(values) / min(values)
+                if factor > 1.1:
+                    st.caption(
+                        f"Các ước lượng N_opt trải trên hệ số "
+                        f"{fmt_vi(factor, nd=2)}; ước lượng nhạy với cách đo."
+                    )
+                else:
+                    st.caption(
+                        f"Các ước lượng N_opt nằm gần nhau (hệ số "
+                        f"{fmt_vi(factor, nd=2)})."
+                    )
+            st.caption(
+                "N_opt của profile nonembed được đổi về N_total_at_opt khi file "
+                "cung cấp; các fit chỉ có a/b được giữ trong bảng nhưng không vẽ "
+                "thành N_opt."
+            )
+
+        curve_rows = []
+        for role in logic.ROLE_KEYS:
+            record = roles[role]
+            if record is None:
+                continue
+            raw = cached_repo_json(str(record["result_path"]))
+            results = raw.get("results") or {}
+            curve = results.get("train_curve") or results.get("loss_curve")
+            if not isinstance(curve, dict):
+                continue
+            tokens = curve.get("tokens_seen") or curve.get("tokens") or []
+            losses = curve.get("loss") or curve.get("losses") or []
+            if len(tokens) != len(losses):
+                continue
+            curve_rows.extend(
+                {
+                    "tokens": float(token_count),
+                    "loss": float(loss),
+                    "tokens_label": fmt_vi(token_count, nd=0),
+                    "loss_label": fmt_vi(loss, nd=4),
+                    "role": role,
+                    "run": record["run_id"],
+                }
+                for token_count, loss in zip(tokens, losses)
+            )
+        if curve_rows:
+            st.subheader("6E. Đường loss lúc train")
+            curve_run_count = len({row["run"] for row in curve_rows})
+            st.caption(
+                f"Đọc được chuỗi loss theo token cho "
+                f"{fmt_vi(curve_run_count, nd=0)} run có checkpoint."
+            )
+            curve_frame = pd.DataFrame(curve_rows)
+            train_chart = alt.Chart(curve_frame).mark_line(
+                point=False, clip=True
+            ).encode(
+                x=alt.X(
+                    "tokens:Q",
+                    axis=alt.Axis(
+                        title="Token đã thấy",
+                        labelExpr="replace(format(datum.value, ',.0f'), ',', '.')",
+                    ),
+                ),
+                y=alt.Y(
+                    "loss:Q",
+                    axis=alt.Axis(
+                        title="Train loss",
+                        labelExpr="replace(format(datum.value, '.4f'), '.', ',')",
+                    ),
+                ),
+                color=alt.Color("role:N", title="Vai"),
+                detail=alt.Detail("run:N"),
+                tooltip=[
+                    alt.Tooltip("run:N", title="Run"),
+                    alt.Tooltip("tokens_label:N", title="Token đã thấy"),
+                    alt.Tooltip("loss_label:N", title="Train loss"),
+                ],
+            ).properties(height=300)
+            st.altair_chart(train_chart, width="stretch")
 
 main_tab, details_tab = st.tabs(["Câu chuyện chính", "Chi tiết"])
 with main_tab:
