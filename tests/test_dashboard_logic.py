@@ -324,6 +324,10 @@ def test_dashboard_generates_trace_and_shows_play_control():
         "D1. Độ dễ đoán của câu nhập" in item.value
         for item in app.subheader
     )
+    section_order = [item.value for item in app.subheader]
+    assert section_order.index("D1. Độ dễ đoán của câu nhập") < section_order.index(
+        "D2. Kiểm tra cố định trên 200 câu mở đầu"
+    )
     assert any(
         "NLL của câu nhập, đo trên" in item.value
         and "không chấm phần mô hình viết tiếp" in item.value

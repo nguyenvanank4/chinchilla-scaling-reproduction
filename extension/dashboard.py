@@ -2132,7 +2132,28 @@ with main_tab:
 
 
     st.header("D. Thang điểm khách quan")
-    st.header("D2. Kiểm tra cố định trên 200 câu mở đầu")
+    if result and st.session_state.get("generation_key") == run_key:
+        st.subheader("D1. Độ dễ đoán của câu nhập")
+        columns = st.columns(3)
+        for column, role in zip(columns, logic.ROLE_KEYS):
+            with column:
+                st.markdown(f"**{logic.ROLE_NAMES[role]}**")
+                if role in result["roles"]:
+                    nll = result["roles"][role]["nll"]
+                    st.metric("NLL / token", f"{nll['loss']:.4f}")
+                    st.caption(
+                        f"NLL của câu nhập, đo trên {nll['tokens']} token, "
+                        "không chấm phần mô hình viết tiếp."
+                    )
+                else:
+                    st.caption("Chưa có checkpoint.")
+        st.warning("Câu ngắn thì NLL dao động mạnh; NLL thấp hơn chỉ nói câu này tự nhiên hơn với mô hình.")
+        st.caption(
+            "Nats/token là mức bất ngờ trung bình của mô hình cho mỗi token; "
+            "số càng thấp thì token đó càng dễ được dự đoán."
+        )
+
+    st.subheader("D2. Kiểm tra cố định trên 200 câu mở đầu")
     st.write(
         "Tập được lấy từ validation TinyStories; loại toàn bộ truyện trùng token và "
         "trùng 32 token đầu với train. Điểm là NLL trung bình token phần tiếp nối."
@@ -2230,27 +2251,6 @@ with main_tab:
                     st.session_state[f"d2_cmp_{row['role']}"] = comparison
         else:
             st.info("Chưa có checkpoint vai nào để tính D2.")
-
-    if result and st.session_state.get("generation_key") == run_key:
-        st.subheader("D1. Độ dễ đoán của câu nhập")
-        columns = st.columns(3)
-        for column, role in zip(columns, logic.ROLE_KEYS):
-            with column:
-                st.markdown(f"**{logic.ROLE_NAMES[role]}**")
-                if role in result["roles"]:
-                    nll = result["roles"][role]["nll"]
-                    st.metric("NLL / token", f"{nll['loss']:.4f}")
-                    st.caption(
-                        f"NLL của câu nhập, đo trên {nll['tokens']} token, "
-                        "không chấm phần mô hình viết tiếp."
-                    )
-                else:
-                    st.caption("Chưa có checkpoint.")
-        st.warning("Câu ngắn thì NLL dao động mạnh; NLL thấp hơn chỉ nói câu này tự nhiên hơn với mô hình.")
-        st.caption(
-            "Nats/token là mức bất ngờ trung bình của mô hình cho mỗi token; "
-            "số càng thấp thì token đó càng dễ được dự đoán."
-        )
 
     st.subheader("D3. Loss validation đo thật theo compute và vai")
     st.caption(
