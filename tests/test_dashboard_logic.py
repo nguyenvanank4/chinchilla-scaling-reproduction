@@ -7,7 +7,6 @@ from unittest.mock import patch
 
 import pytest
 import torch
-from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "extension"))
@@ -259,103 +258,6 @@ def test_role_budget_history_keeps_missing_roles_blank_and_budget_local():
     assert history[1]["loss"] is None
     assert history[4]["model"] == "S7"
     assert history[2]["seed_count"] is None
-
-
-def _dashboard_app() -> AppTest:
-    return AppTest.from_file(str(ROOT / "extension" / "dashboard.py"), default_timeout=90)
-
-
-def test_dashboard_starts_with_default_prompt():
-    app = _dashboard_app().run()
-    assert not app.exception
-    budget_select = next(
-        selectbox for selectbox in app.selectbox
-        if selectbox.label == "Ngân sách compute chung"
-    )
-    assert budget_select.value == 1e16
-    assert app.text_input[-1].value == "Once upon a time, a little girl found"
-    assert any("D3. Loss validation đo thật theo compute và vai" in item.value
-               for item in app.subheader)
-    d3_table = next(
-        element.value for element in app.dataframe
-        if "Compute C" in element.value.columns and "Vai" in element.value.columns
-    )
-    missing_small_role = d3_table.loc[
-        d3_table["Vai"] == logic.ROLE_NAMES["small"]
-    ].iloc[0]
-    assert missing_small_role["Compute C"] == "1e+14"
-    assert missing_small_role["Mô hình"] == ""
-    assert missing_small_role["N tham số"] == ""
-    assert missing_small_role["Loss validation"] == ""
-    sample_button = next(
-        button for button in app.button
-        if button.label == "The little rabbit opened the"
-    )
-    sample_button.click().run()
-    assert not app.exception
-    assert app.text_input[-1].value == "The little rabbit opened the"
-
-
-def test_dashboard_handles_empty_prompt():
-    app = _dashboard_app().run()
-    app.text_input[-1].set_value("").run()
-    assert not app.exception
-
-
-def test_dashboard_handles_overlong_prompt():
-    app = _dashboard_app().run()
-    app.text_input[-1].set_value("Once upon a time " * 80).run()
-    assert not app.exception
-    assert any("giới hạn demo là 60 token" in warning.value for warning in app.warning)
-
-
-def test_dashboard_generates_trace_and_shows_play_control():
-    app = _dashboard_app().run()
-    app.slider[2].set_value(2)
-    app.slider[3].set_value(1).run()
-    analyze_button = next(
-        button for button in app.button
-        if button.label == "Phân tích câu và viết tiếp"
-    )
-    analyze_button.click().run()
-
-    assert not app.exception
-    assert any(
-        "D1. Độ dễ đoán của câu nhập" in item.value
-        for item in app.subheader
-    )
-    section_order = [item.value for item in app.subheader]
-    assert section_order.index("D1. Độ dễ đoán của câu nhập") < section_order.index(
-        "D2. Kiểm tra cố định trên 200 câu mở đầu"
-    )
-    assert any(
-        "NLL của câu nhập, đo trên" in item.value
-        and "không chấm phần mô hình viết tiếp" in item.value
-        for item in app.caption
-    )
-    assert any(slider.label == "Xem bước sinh t" and slider.value == 0 for slider in app.slider)
-    play_button = next(button for button in app.button if button.label == "Phát")
-    play_button.click().run()
-    assert not app.exception
-    assert any(
-        slider.label == "Xem bước sinh t" and slider.value > 0
-        for slider in app.slider
-    )
-
-
-def test_dashboard_shows_missing_role_without_cross_budget_fallback():
-    app = _dashboard_app().run()
-    budget_select = next(
-        selectbox for selectbox in app.selectbox
-        if selectbox.label == "Ngân sách compute chung"
-    )
-    budget_options = list(budget_select.options)
-    budget_label = next(option for option in budget_options if option.startswith("1e+14"))
-    budget_select.set_value(budget_label).run()
-    assert not app.exception
-    assert budget_select.value == budget_label
-    assert logic.pick_roles(1e14, seed=0)["small"] is None
-    assert any("Lưới checkpoint không có mô hình đủ gần N_opt/4" in warning.value for warning in app.warning)
 
 
 def test_pick_roles_uses_only_local_budget_logs_and_checkpoints(tmp_path, monkeypatch):

@@ -88,3 +88,10 @@
 - **Ảnh chụp:** không có Playwright/Selenium hoặc trình duyệt Chrome/Edge/Chromium cài sẵn; không cài công cụ mới. Vì vậy chưa tạo ảnh trong `extension/demo_backup/`.
 - **Bất biến:** kiểm tra git không thấy sửa `results/`, `analysis/outputs/` hoặc tokenizer; SHA-256 tokenizer vẫn `48C7D7145DFC0AE53AF005A310EC6FBAA903ECB99CE622761C97E4720E99F401`. Không push, không merge vào main.
 - **Việc còn lại cho con người:** nếu cần ảnh dự phòng, mở tab chính trên máy có trình duyệt và lưu ảnh vào `extension/demo_backup/`. Không còn tác vụ huấn luyện/copy checkpoint; máy hiện tại có ba checkpoint bắt buộc và CUDA, nhưng demo được cấu hình chạy CPU.
+
+## Tinh giản giao diện demo
+
+- **Yêu cầu:** biến dashboard thành trang demo sinh văn bản; bỏ phần lý thuyết, biểu đồ và các màn hình phân tích khỏi giao diện.
+- **Thay đổi:** thay trang nhiều tab/biểu đồ bằng một màn hình: ba thẻ mô hình với loss validation, N và D; một ô câu mở đầu; nút sinh ba phần tiếp nối; và nút khôi phục kết quả đã lưu. Không còn D1/D2/D3, expander hay biểu đồ trên trang. README và kịch bản demo đã được rút gọn theo giao diện mới.
+- **Kiểm tra:** bộ test tập trung và `python -m pytest tests -q` đều (**24 passed**, một cảnh báo deprecation); unittest (**24 passed**); `check_demo_data.py` PASS; Streamlit health trả HTTP 200 `ok`. UI test xác nhận không có tab/expander/biểu đồ; generation test chạy CPU, sinh đủ ba kết quả và khôi phục snapshot.
+- **Bất biến:** chưa chỉnh `results/`, `analysis/outputs/` hoặc tokenizer.
